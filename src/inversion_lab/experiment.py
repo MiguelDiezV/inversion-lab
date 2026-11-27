@@ -9,7 +9,7 @@ import pandas as pd
 from .backtest import SimResult, summarize, xirr_until
 from .fiscal import after_tax_value
 from .signals import Features, Rule, default_grid
-from .walkforward import (GridRuns, random_control, run_baseline, run_grid, run_rule, run_schedule,
+from .walkforward import (random_control, run_baseline, run_grid, run_rule, run_schedule,
                           satellite_candidates, sim_config, walk_forward_schedule)
 
 # Criterios del veredicto, fijados ANTES de ver los resultados (ver DECISIONES.md).

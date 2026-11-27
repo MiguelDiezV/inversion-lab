@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-import numpy as np
 import pandas as pd
 
 MONTH_DAYS = 21  # días laborables por mes (aprox.)
@@ -118,11 +117,3 @@ def default_grid() -> list[Rule]:
         for m in (3, 6, 12):
             rules.append(Rule("reversal", months=m, require_negative=False, top_k=k, fallback="cash"))
     return rules
-
-
-def rule_from_dict(d: dict) -> Rule:
-    return Rule(**d)
-
-
-def nan_safe(x) -> float:
-    return float(x) if x is not None and not np.isnan(x) else float("nan")

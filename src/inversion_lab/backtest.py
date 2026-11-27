@@ -117,7 +117,6 @@ def simulate(prices: pd.DataFrame, cfg: SimConfig, start, end, core_pct: float =
     daily_cash_factor = (1 + cfg.cash_rate) ** (1 / 365.0)
 
     def buy(date, asset, amount, part):
-        nonlocal units
         vehicle = cfg.vehicles.get(asset, "etf")
         fee = cfg.fees.get(vehicle, Fees()).cost(amount)
         price = prices.at[date, asset]

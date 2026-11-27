@@ -1,9 +1,8 @@
 """Tests de la contabilidad del simulador, las comisiones, la fiscalidad y las reglas."""
-import numpy as np
 import pandas as pd
 import pytest
 
-from inversion_lab.backtest import Fees, SimConfig, contribution_dates, core_weights_on, simulate, summarize
+from inversion_lab.backtest import Fees, contribution_dates, core_weights_on, simulate, summarize
 from inversion_lab.fiscal import after_tax_value, rotation_tax_drag, savings_tax
 from inversion_lab.signals import Rule, compute_features, scores_on
 from inversion_lab.walkforward import run_rule

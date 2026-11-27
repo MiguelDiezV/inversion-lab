@@ -31,8 +31,8 @@ def main() -> None:
     table = validate_frame(prices, fx)
 
     lines = ["# Validación de datos", "",
-             f"Generado por `scripts/fase1_datos.py`. Precios en EUR, días laborables, "
-             f"festivos rellenados hacia delante (máx. 5 días).", "",
+             "Generado por `scripts/fase1_datos.py`. Precios en EUR, días laborables, "
+             "festivos rellenados hacia delante (máx. 5 días).", "",
              f"Tipo de cambio: {meta['fx']}", "", validation_markdown(table), ""]
     lines.append("## Tabla de proxies")
     lines.append("")

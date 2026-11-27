@@ -1,7 +1,7 @@
 # Progreso
 
 Parámetros: APORTACION = 100 €/mes, PORCENTAJE_NUCLEO = 85 % (satélite 15 %).
-Modo: sesión nocturna autónoma (ver instrucciones en el chat: 4 fases seguidas, decisiones en DECISIONES.md).
+Modo: sesión nocturna autónoma. **Todo terminado: ver RESUMEN_NOCHE.md.**
 
 | Fase | Estado |
 |---|---|
