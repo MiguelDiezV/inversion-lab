@@ -25,3 +25,15 @@ El universo de activos y los parámetros están en [config.yaml](config.yaml).
 ```powershell
 python -m pytest
 ```
+
+## Fase 2: backtest
+```powershell
+python scripts/fase2_backtest.py
+```
+Tarda ~2 minutos. Compara, con 100 €/mes:
+- **A**: todo al núcleo (80 % MSCI World / 20 % MSCI EM; desde oct-2014, 5 % del núcleo en Bitcoin).
+- **B**: 85 % al núcleo y 15 % a un satélite elegido por reglas de "comprar barato" (caída desde máximos, precio bajo la media de 200 días, peor rendimiento de N meses), con el dinero sin señal acumulado en liquidez o enviado al núcleo.
+
+Las reglas se eligen con **walk-forward**: cada año de prueba (2014-2026) se elige la regla con mejor XIRR en el entrenamiento (2004 → año anterior) y se aplica ese año. Resultados en `resultados/` (`principal_*` con Bitcoin y `sin_btc_*` sin él); el veredicto, con criterios fijados de antemano, en `resultados/principal_veredicto.json`.
+
+Código: `src/inversion_lab/` (`signals.py` reglas, `backtest.py` simulador, `walkforward.py` selección, `metrics.py` XIRR y riesgo, `fiscal.py` IRPF, `experiment.py` orquestación).

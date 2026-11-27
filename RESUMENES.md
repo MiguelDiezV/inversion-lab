@@ -13,3 +13,25 @@
 - Proxy sintético de MSCI World vs URTH: correlación mensual 0,994, tracking error 1,7 %/año.
 
 **Decisiones tomadas por mí** (ver `DECISIONES.md` D1-D7): BTC 5 % del núcleo, empalme de URTH en 2017, comisiones reales de MyInvestor, lista de candidatos.
+
+## Fase 2: Backtest (completada)
+**Qué he hecho**
+- Simulador de aportaciones mensuales (`backtest.py`) con comisiones reales de MyInvestor, liquidez y Bitcoin desde 2014.
+- 50 reglas de "comprar barato" (`signals.py`), todas calculadas con precios hasta el día anterior.
+- Walk-forward anual (`walkforward.py`): cada año de 2014 a 2026 se elige la regla con mejor XIRR en 2004 → año anterior. También partición simple, variantes por familia y destino de la liquidez, ventanas móviles de 3 y 5 años, control con compras al azar y repetición sin Bitcoin.
+- Métricas: valor final, aportado, XIRR, volatilidad, máxima caída, recuperación, Sharpe, operaciones y comisiones. Estimación fiscal al liquidar.
+- 47 tests (XIRR, máxima caída, divisa, **ausencia de mirar al futuro** con precios futuros alterados, contabilidad del dinero, comisiones, IRPF).
+
+**Resultados clave (fuera de muestra, ene-2014 → nov-2026, 15.500 € aportados)**
+| | A núcleo | B walk-forward | diferencia |
+|---|---|---|---|
+| Con Bitcoin (5 % del núcleo) | XIRR 18,09 %, 54.916 € | XIRR 17,09 %, 51.061 € | **−1,00 puntos/año** |
+| Sin Bitcoin (control) | XIRR 11,42 %, 33.881 € | XIRR 11,44 %, 33.927 € | +0,02 puntos/año |
+- Con Bitcoin, la mayor parte de la pérdida de B viene de que su núcleo es el 85 %: lleva un 15 % menos de Bitcoin.
+- Sin Bitcoin, empate: B gana en solo 2 de 10 ventanas de 3 años (las que incluyen 2020-2022).
+- Ninguna de las 6 variantes (3 familias × liquidez/núcleo) gana a A con Bitcoin; sin Bitcoin, la mejor gana +0,03 puntos.
+- Incluso **a posteriori** (mejor de las 50 reglas en 2004-2026, sobreajustada) la ventaja es de solo +0,13 puntos/año.
+- B tiene algo menos de volatilidad y caída (la liquidez sin invertir amortigua), pero el Sharpe es igual o peor.
+- **Veredicto (criterios fijados de antemano): satélite NO validado.**
+
+**Decisiones tomadas por mí**: D8-D17 en `DECISIONES.md` (criterios del veredicto, cuadrícula, periodo de prueba, controles sin BTC y al azar).

@@ -1,0 +1,56 @@
+{
+  "parametros": {
+    "include_btc": false,
+    "core_pct": 0.85,
+    "start": "2004-01-01",
+    "oos_start": "2014-01-01",
+    "end": "2026-11-27",
+    "fees": {
+      "fondo": {
+        "pct": 0.0,
+        "minimum": 0.0,
+        "maximum": 0.0
+      },
+      "etf": {
+        "pct": 0.0012,
+        "minimum": 1.0,
+        "maximum": 25.0
+      }
+    },
+    "n_reglas": 50
+  },
+  "satelite_validado": false,
+  "criterios": {
+    "exceso_xirr_min": 0.0025,
+    "tasa_victorias_3a_min": 0.6,
+    "peor_caida_tolerada": 0.02,
+    "percentil_azar_min": 0.75
+  },
+  "comprobaciones": {
+    "exceso_xirr": {
+      "valor": 0.00018782933582543737,
+      "cumple": false
+    },
+    "tasa_victorias_3a": {
+      "valor": 0.2,
+      "cumple": false
+    },
+    "caida_peor_en": {
+      "valor": 0.01700208927139002,
+      "cumple": true
+    },
+    "percentil_frente_azar": {
+      "valor": 0.69,
+      "cumple": false
+    }
+  },
+  "regla_vigente": {
+    "family": "ma200",
+    "threshold": 0.1,
+    "months": 0,
+    "require_negative": false,
+    "top_k": 1,
+    "fallback": "cash"
+  },
+  "regla_vigente_texto": "bajo MA200≥10%, top1, sin señal→liquidez"
+}

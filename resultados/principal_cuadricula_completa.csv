@@ -1,0 +1,51 @@
+regla,family,fallback,top_k,xirr,exceso_xirr
+"caída≥10%, top1, sin señal→liquidez",drawdown,cash,1,0.11513850664141906,-0.0010981181852652844
+"caída≥15%, top1, sin señal→liquidez",drawdown,cash,1,0.11625345201952755,1.682719284321066e-05
+"caída≥20%, top1, sin señal→liquidez",drawdown,cash,1,0.11361435803023577,-0.002622266796448572
+"caída≥25%, top1, sin señal→liquidez",drawdown,cash,1,0.11383129177213773,-0.002405333054546613
+"caída≥30%, top1, sin señal→liquidez",drawdown,cash,1,0.11498031745369813,-0.0012563073729862095
+"bajo MA200≥0%, top1, sin señal→liquidez",ma200,cash,1,0.11559716246750909,-0.0006394623591752524
+"bajo MA200≥5%, top1, sin señal→liquidez",ma200,cash,1,0.11603993780206398,-0.00019668702462036225
+"bajo MA200≥10%, top1, sin señal→liquidez",ma200,cash,1,0.11751833163616664,0.0012817068094822942
+"peor 3m y <0, top1, sin señal→liquidez",reversal,cash,1,0.11506096330885521,-0.0011756615178291352
+"peor 6m y <0, top1, sin señal→liquidez",reversal,cash,1,0.11539701971446369,-0.0008396051122206566
+"peor 12m y <0, top1, sin señal→liquidez",reversal,cash,1,0.1162134834271293,-2.3141399555046127e-05
+"caída≥10%, top1, sin señal→núcleo",drawdown,core,1,0.11556060492706136,-0.0006760198996229871
+"caída≥15%, top1, sin señal→núcleo",drawdown,core,1,0.11561894525674889,-0.0006176795699354559
+"caída≥20%, top1, sin señal→núcleo",drawdown,core,1,0.11594735613231802,-0.00028926869436632363
+"caída≥25%, top1, sin señal→núcleo",drawdown,core,1,0.11611346759016887,-0.0001231572365154726
+"caída≥30%, top1, sin señal→núcleo",drawdown,core,1,0.11641026392747338,0.0001736391007890331
+"bajo MA200≥0%, top1, sin señal→núcleo",ma200,core,1,0.11637846959962435,0.00014184477294000575
+"bajo MA200≥5%, top1, sin señal→núcleo",ma200,core,1,0.11611732494803777,-0.00011929987864657543
+"bajo MA200≥10%, top1, sin señal→núcleo",ma200,core,1,0.11609408382347296,-0.00014254100321138552
+"peor 3m y <0, top1, sin señal→núcleo",reversal,core,1,0.11543706503156793,-0.0007995597951164085
+"peor 6m y <0, top1, sin señal→núcleo",reversal,core,1,0.11609951460905676,-0.00013711021762757847
+"peor 12m y <0, top1, sin señal→núcleo",reversal,core,1,0.11628775035367067,5.112552698632866e-05
+"peor 3m, top1, sin señal→liquidez",reversal,cash,1,0.11505880692825171,-0.0011778178984326315
+"peor 6m, top1, sin señal→liquidez",reversal,cash,1,0.11537765661089112,-0.0008589682157932182
+"peor 12m, top1, sin señal→liquidez",reversal,cash,1,0.11520391808907503,-0.0010327067376093152
+"caída≥10%, top3, sin señal→liquidez",drawdown,cash,3,0.11388569613339627,-0.002350928693288068
+"caída≥15%, top3, sin señal→liquidez",drawdown,cash,3,0.11556396838853089,-0.0006726564381534517
+"caída≥20%, top3, sin señal→liquidez",drawdown,cash,3,0.11308036177727149,-0.003156263049412855
+"caída≥25%, top3, sin señal→liquidez",drawdown,cash,3,0.1132764039478793,-0.002960220878805042
+"caída≥30%, top3, sin señal→liquidez",drawdown,cash,3,0.11397488124697941,-0.0022617435797049334
+"bajo MA200≥0%, top3, sin señal→liquidez",ma200,cash,3,0.11443892255085387,-0.0017977022758304678
+"bajo MA200≥5%, top3, sin señal→liquidez",ma200,cash,3,0.11535317575126967,-0.000883449075414669
+"bajo MA200≥10%, top3, sin señal→liquidez",ma200,cash,3,0.11715821639642267,0.0009215915697383253
+"peor 3m y <0, top3, sin señal→liquidez",reversal,cash,3,0.11360825992141223,-0.0026283649052721153
+"peor 6m y <0, top3, sin señal→liquidez",reversal,cash,3,0.1140331539374293,-0.0022034708892550436
+"peor 12m y <0, top3, sin señal→liquidez",reversal,cash,3,0.1149102753884708,-0.0013263494382135393
+"caída≥10%, top3, sin señal→núcleo",drawdown,core,3,0.11422676775326028,-0.0020098570734240623
+"caída≥15%, top3, sin señal→núcleo",drawdown,core,3,0.11488518327172245,-0.0013514415549618908
+"caída≥20%, top3, sin señal→núcleo",drawdown,core,3,0.11544594391468632,-0.0007906809119980207
+"caída≥25%, top3, sin señal→núcleo",drawdown,core,3,0.11575416716210325,-0.0004824576645810902
+"caída≥30%, top3, sin señal→núcleo",drawdown,core,3,0.11615720508402594,-7.941974265840424e-05
+"bajo MA200≥0%, top3, sin señal→núcleo",ma200,core,3,0.11501127144390612,-0.0012253533827782243
+"bajo MA200≥5%, top3, sin señal→núcleo",ma200,core,3,0.11544279561538023,-0.000793829211304109
+"bajo MA200≥10%, top3, sin señal→núcleo",ma200,core,3,0.11594168052366267,-0.00029494430302166863
+"peor 3m y <0, top3, sin señal→núcleo",reversal,core,3,0.11397106282580795,-0.002265562000876395
+"peor 6m y <0, top3, sin señal→núcleo",reversal,core,3,0.11470653443580713,-0.0015300903908772173
+"peor 12m y <0, top3, sin señal→núcleo",reversal,core,3,0.11501564341600651,-0.001220981410677835
+"peor 3m, top3, sin señal→liquidez",reversal,cash,3,0.11313966291736144,-0.003096961909322904
+"peor 6m, top3, sin señal→liquidez",reversal,cash,3,0.1132929894611378,-0.0029436353655465375
+"peor 12m, top3, sin señal→liquidez",reversal,cash,3,0.11351357223970225,-0.0027230525869820915
