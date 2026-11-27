@@ -124,3 +124,13 @@ def test_after_tax_value():
 def test_rotation_tax_drag_positive_and_zero_without_rotation():
     assert rotation_tax_drag(0.07, 20, 0) == 0.0
     assert 0 < rotation_tax_drag(0.07, 20, 1) < 0.2
+
+
+def test_final_holdings_plus_cash_equal_final_value(prices, sim_cfg):
+    rule = Rule("drawdown", threshold=0.10, top_k=1, fallback="cash")
+    feats = compute_features(prices)
+    res = run_rule(prices, sim_cfg, feats, CANDIDATES, rule, prices.index[0], prices.index[-1], 0.85)
+    assert res.final_holdings.sum() + res.cash.iloc[-1] == pytest.approx(res.final_value)
+    s = summarize(res, "B")
+    assert 0 < s["peso_btc_final"] < 1
+    assert 0 <= s["peso_satelite_final"] < 1

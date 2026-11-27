@@ -7,7 +7,7 @@ Modo: sesión nocturna autónoma (ver instrucciones en el chat: 4 fases seguidas
 |---|---|
 | 1. Datos | ✅ completada |
 | 2. Backtest | ✅ completada (satélite NO validado fuera de muestra) |
-| 3. Informe del backtest | ⏳ pendiente |
+| 3. Informe del backtest | ✅ completada (informes/backtest.md) |
 | 4. Informe mensual | ⏳ pendiente |
 | 5. Mejoras de solidez | ⏳ pendiente |
 

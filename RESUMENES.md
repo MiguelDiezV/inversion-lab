@@ -35,3 +35,19 @@
 - **Veredicto (criterios fijados de antemano): satélite NO validado.**
 
 **Decisiones tomadas por mí**: D8-D17 en `DECISIONES.md` (criterios del veredicto, cuadrícula, periodo de prueba, controles sin BTC y al azar).
+
+## Fase 3: Informe del backtest (completada)
+**Qué he hecho**
+- `informes/backtest.md`, generado por código (`scripts/fase3_informe.py` + `src/inversion_lab/report.py`): conclusión de 5 líneas, veredicto con los criterios fijados de antemano, tablas comparativas con y sin Bitcoin, estabilidad por ventanas, control al azar, reglas elegidas cada año, periodo completo (marcado como dentro de muestra), fiscalidad y sesgos.
+- 5 gráficos en `informes/figuras/`: valor, caídas, XIRR por ventanas de 3 y 5 años, control al azar. Paleta validada para daltonismo; B con línea discontinua además del color.
+
+**Conclusión del backtest**
+1. Fuera de muestra (2014-2026), B pierde −1,00 pp de XIRR con Bitcoin; sin Bitcoin, +0,02 pp (empate).
+2. La desventaja con Bitcoin viene de que B lleva menos Bitcoin, no de que el satélite elija mal.
+3. Con Bitcoin B cae menos; sin Bitcoin cae algo más. Sharpe igual o peor.
+4. No es estable: B gana en 2 de 10 ventanas de 3 años. La mejor regla a posteriori solo gana +0,13 pp/año.
+5. El satélite no se justifica.
+
+**Hallazgo extra**: sin reequilibrar, el 5 % de Bitcoin acaba siendo el 41 % de la cartera A (por eso su caída máxima es −48,6 %).
+
+**Decisión que normalmente te pediría**: ¿hacer la Fase 4? Según tus instrucciones la hago igualmente, recomendando solo el núcleo.

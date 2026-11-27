@@ -37,3 +37,9 @@ Tarda ~2 minutos. Compara, con 100 €/mes:
 Las reglas se eligen con **walk-forward**: cada año de prueba (2014-2026) se elige la regla con mejor XIRR en el entrenamiento (2004 → año anterior) y se aplica ese año. Resultados en `resultados/` (`principal_*` con Bitcoin y `sin_btc_*` sin él); el veredicto, con criterios fijados de antemano, en `resultados/principal_veredicto.json`.
 
 Código: `src/inversion_lab/` (`signals.py` reglas, `backtest.py` simulador, `walkforward.py` selección, `metrics.py` XIRR y riesgo, `fiscal.py` IRPF, `experiment.py` orquestación).
+
+## Fase 3: informe del backtest
+```powershell
+python scripts/fase3_informe.py
+```
+Genera [informes/backtest.md](informes/backtest.md) y los gráficos de `informes/figuras/` a partir de `resultados/`.

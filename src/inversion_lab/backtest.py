@@ -58,6 +58,7 @@ class SimResult:
     cash: pd.Series          # liquidez diaria
     trades: pd.DataFrame     # date, asset, amount, fee, price, part
     decisions: pd.DataFrame  # por mes: activos del satélite elegidos y si se usó el fallback
+    final_holdings: pd.Series = field(default_factory=pd.Series)  # valor en € por activo el último día
 
     @property
     def end_date(self) -> pd.Timestamp:
@@ -174,7 +175,10 @@ def simulate(prices: pd.DataFrame, cfg: SimConfig, start, end, core_pct: float =
     values = asset_values + cash_s
     flows = pd.Series(cfg.contribution, index=dates)
     trades_df = pd.DataFrame(trades, columns=["date", "asset", "amount", "fee", "price", "part"])
-    return SimResult(values, flows, units_df, cash_s, trades_df, pd.DataFrame(decisions).set_index("date"))
+    final_holdings = (held.iloc[-1] * px.iloc[-1]).fillna(0.0)
+    final_holdings = final_holdings[final_holdings > 0]
+    return SimResult(values, flows, units_df, cash_s, trades_df, pd.DataFrame(decisions).set_index("date"),
+                     final_holdings)
 
 
 def rule_selector(features: Features, candidates: list[str], rule_for: Callable[[pd.Timestamp], Rule],
@@ -211,6 +215,10 @@ def summarize(res: SimResult, name: str = "") -> dict:
         "comisiones": float(res.trades["fee"].sum()),
         "liquidez_final": float(res.cash.iloc[-1]),
         "meses_sin_senal": int((res.decisions["fallback"] != "").sum()),
+        "peso_btc_final": float(res.final_holdings.get("btc", 0.0) / res.final_value),
+        "peso_satelite_final": float(res.final_holdings[[a for a in res.final_holdings.index
+                                                         if a not in ("world", "em", "btc")]].sum()
+                                     / res.final_value),
     }
 
 

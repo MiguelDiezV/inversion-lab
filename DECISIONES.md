@@ -26,3 +26,10 @@ Criterio general: la opción más prudente y que menos favorezca artificialmente
 | D15 | **Sharpe con tipo libre de riesgo 0**; volatilidad, máxima caída y recuperación sobre el índice ponderado por tiempo (no sobre el valor, que crece con las aportaciones). | La comparación A vs B es relativa; el tipo libre de riesgo apenas la cambia. |
 | D16 | **Bitcoin se compra cada mes** (5 € en A, 4,25 € en B) con la comisión mínima de 1 €: ~20 % de coste por compra. | Es lo que implica literalmente la configuración. Afecta igual a A y B. **Aviso práctico**: en la realidad conviene comprar BTC con menos frecuencia (p. ej. trimestral o semestral) o tener el plan sin mínimos. |
 | D17 | **Fiscalidad**: como ninguna estrategia vende, solo se estima el impuesto al liquidar todo al final (escala del ahorro 2025) y el coste de rotar posiciones del satélite (ETFs sin traspaso). | Es la "estimación simple" pedida. |
+
+## Fase 3: informe
+| # | Decisión | Motivo |
+|---|---|---|
+| D18 | **El informe muestra en paralelo "con Bitcoin" y "sin Bitcoin"**, y la conclusión usa ambos. | Con Bitcoin la comparación mezcla dos efectos (menos BTC en B y el satélite en sí). |
+| D19 | **Se añade el peso final de Bitcoin y del satélite** a las tablas. | El 5 % de BTC sin reequilibrar llega al 41 % de la cartera: cambia el perfil de riesgo y el usuario debería saberlo. |
+| D20 | Formato numérico español (coma decimal, "pp" = puntos porcentuales). | Informes en español. |
