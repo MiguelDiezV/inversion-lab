@@ -74,3 +74,10 @@
 ## Paso 5b: Más tests y revisión del código (completado)
 - 13 tests nuevos (77 en total): selección del walk-forward y sus filtros, liquidez remunerada, caché y fuentes alternativas sin red, precios estancados, calendario con huecos, formatos.
 - Errores encontrados y corregidos durante la noche: frase de riesgo incorrecta en el resumen de la Fase 2; formato "p." roto por la coma decimal; recorte que borró dos funciones del informe (detectado al ejecutar, restaurado); etiquetas del eje X del gráfico de sensibilidad mal redondeadas; descargas que reescribían 90.000 líneas por ruido de redondeo de Yahoo.
+
+## Paso 5c: Gráficos e informe más claros (completado)
+- Nuevo gráfico: en qué ETFs acabó el dinero del satélite (sobre todo energía: 70 % con Bitcoin, 44 % sin él).
+- Gráfico de sensibilidad (ventaja por escenario frente al umbral exigido).
+- Formato español en todo; valores finales en la leyenda (antes se solapaban); márgenes; colores coherentes (azul = A, naranja = B en todos los gráficos).
+- Informe: tabla de criterios justo tras el veredicto, nota de sensibilidad visible arriba, glosario al final.
+- Informe mensual: eliminadas tres cifras que estaban escritas a mano en el texto (15 %, 2014-2026, mínimo 1 €); ahora salen de los parámetros.

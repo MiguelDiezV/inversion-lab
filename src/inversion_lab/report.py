@@ -128,6 +128,7 @@ def fig_rolling(data: dict[str, dict], path: Path, years: int = 3) -> None:
             ax.annotate(num(v, 1, sign=True), (xi, v), xytext=(0, 3 if v >= 0 else -11),
                         textcoords="offset points", ha="center", fontsize=8, color=INK)
         ax.set_xticks(x, r["ventana"], rotation=45, ha="right")
+        ax.margins(y=0.15)
         ax.axhline(0, color=INK_2, lw=1)
         ax.set_ylabel("B − A (puntos de XIRR anual)", color=INK_2, fontsize=9)
         wins = int((diff > 0).sum())
@@ -220,7 +221,8 @@ def rolling_table(r: pd.DataFrame) -> str:
 
 
 def wf_table(wf: pd.DataFrame) -> str:
-    lines = ["| año de prueba | regla elegida (con datos 2004 → año anterior) | XIRR entreno | ventaja en entreno |",
+    lines = ["| año de prueba | regla elegida (con datos 2004 → año anterior) | XIRR de B en entreno | "
+             "ventaja sobre A en entreno |",
              "|---|---|---:|---:|"]
     for _, x in wf.iterrows():
         lines.append(f"| {int(x['año'])} | {x['regla']} | {pct(x['xirr_entreno'])} | "

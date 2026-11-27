@@ -86,12 +86,13 @@ def render(d: dict, verdict_nobtc: dict | None) -> str:
            f"{eur(plan['comision'].sum(), 2)} | |", ""]
 
     if not d["satelite_validado"]:
+        par = v["parametros"]
         md += [
             "## Por qué no se propone satélite",
             "",
-            "El backtest (`informes/backtest.md`) comparó aportar todo al núcleo con dedicar el 15 % a ETFs "
-            "\"baratos\" según reglas elegidas sin mirar al futuro (walk-forward 2014-2026). Con los criterios fijados "
-            "antes de ver los resultados:",
+            f"El backtest (`informes/backtest.md`) comparó aportar todo al núcleo con dedicar el "
+            f"{pct(1 - par['core_pct'], 0)} a ETFs \"baratos\" según reglas elegidas sin mirar al futuro (walk-forward "
+            f"{par['oos_start'][:4]}-{par['end'][:4]}). Con los criterios fijados antes de ver los resultados:",
             "",
             "| criterio | con Bitcoin | sin Bitcoin | exigido |",
             "|---|---:|---:|---:|",
@@ -114,7 +115,7 @@ def render(d: dict, verdict_nobtc: dict | None) -> str:
             "",
             "En resumen: las reglas de \"comprar barato\" no ganaron a aportar siempre al núcleo fuera de muestra, la "
             "pequeña ventaja que mostraban al elegirlas desapareció en los años siguientes, y el satélite añade "
-            "comisiones (mínimo 1 € por compra de ETF) y ETFs que, a diferencia de los fondos, no se pueden traspasar "
+            f"comisiones (mínimo {eur(par['fees']['etf']['minimum'])} por compra de ETF) y ETFs que, a diferencia de los fondos, no se pueden traspasar "
             "sin tributar. Por eso este informe recomienda **solo el núcleo**. Si algún día se repite el backtest con "
             "más datos y el veredicto cambia, el informe lo recogerá automáticamente.",
             "",

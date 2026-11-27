@@ -125,7 +125,10 @@ def fake_cfg():
 def verdict(validated: bool, rule: Rule):
     checks = {k: {"valor": 0.0, "cumple": validated} for k in
               ("exceso_xirr", "tasa_victorias_3a", "caida_peor_en", "percentil_frente_azar")}
+    params = {"core_pct": 0.85, "oos_start": "2014-01-01", "end": "2026-11-27",
+              "fees": {"etf": {"pct": 0.0012, "minimum": 1.0, "maximum": 25.0}}}
     return {"satelite_validado": validated, "regla_vigente": rule.__dict__, "comprobaciones": checks,
+            "parametros": params,
             "criterios": {"exceso_xirr_min": 0.0025, "tasa_victorias_3a_min": 0.6, "peor_caida_tolerada": 0.02,
                           "percentil_azar_min": 0.75}}
 
@@ -177,3 +180,4 @@ def test_rendered_report_has_disclaimer_and_no_buy_signal_when_not_validated():
     assert text.rstrip().endswith(f"*{DISCLAIMER}.*")
     assert "NO son una recomendación" in text
     assert "0 € al satélite" in text
+    assert "dedicar el 15 %" in text and "walk-forward 2014-2026" in text

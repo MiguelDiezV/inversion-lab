@@ -11,6 +11,6 @@ Modo: sesión nocturna autónoma (ver instrucciones en el chat: 4 fases seguidas
 | 4. Informe mensual | ✅ completada (recomienda solo el núcleo) |
 | 5a. Sensibilidad | ✅ completada (conclusión se mantiene, con matiz en 2016-2018) |
 | 5b. Tests y revisión | ✅ completada (77 tests) |
-| 5c. Gráficos e informe | ⏳ en curso |
+| 5c. Gráficos e informe | ✅ completada |
 
 Para retomar: «Lee PROGRESO.md y continúa con la siguiente fase».

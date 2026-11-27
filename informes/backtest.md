@@ -12,14 +12,16 @@ Generado automáticamente por `scripts/fase3_informe.py` el 2026-11-27 con los d
 
 **Veredicto con los criterios fijados antes de ver los resultados: satélite NO validado.**
 
-**Análisis de sensibilidad** (sección 9): en 28 variantes (% de satélite, fecha de inicio, comisiones, liquidez remunerada; con y sin Bitcoin) el satélite cumple todos los criterios en 0. **Matiz que debilita la conclusión**: supera el umbral de ventaja en 3 (inicio del periodo de prueba 2016 sin Bitcoin +0,28 pp; inicio del periodo de prueba 2018 con Bitcoin +0,46 pp; inicio del periodo de prueba 2018 sin Bitcoin +0,56 pp), todos con periodos de prueba más cortos y recientes, donde pesa más la caída de 2020, y ganando en pocas ventanas de 3 años. No basta para validarlo, pero el satélite no es claramente peor en todos los periodos: con Bitcoin pierde sobre todo por llevar menos Bitcoin, y sin Bitcoin oscila alrededor de cero.
-
 | criterio (exigido) | con Bitcoin | sin Bitcoin |
 |---|---|---|
 | Exceso de XIRR de B sobre A (≥ +0,25 pp) | −0,99 pp ✗ | +0,02 pp ✗ |
 | Ventanas de 3 años en que gana B (≥ 60 %) | 20 % ✗ | 20 % ✗ |
 | Cuánto peor es la máxima caída de B (negativo = mejor) (≤ +2 pp) | −5,5 pp ✓ | +1,7 pp ✓ |
 | % de selecciones al azar que B supera (≥ 75 %) | 78 % ✓ | 69 % ✗ |
+
+**Análisis de sensibilidad** (sección 9): en 28 variantes (% de satélite, fecha de inicio, comisiones, liquidez remunerada; con y sin Bitcoin) el satélite cumple todos los criterios en 0. **Matiz que debilita la conclusión**: supera el umbral de ventaja en 3 (inicio del periodo de prueba 2016 sin Bitcoin +0,28 pp; inicio del periodo de prueba 2018 con Bitcoin +0,46 pp; inicio del periodo de prueba 2018 sin Bitcoin +0,56 pp), todos con periodos de prueba más cortos y recientes, donde pesa más la caída de 2020, y ganando en pocas ventanas de 3 años. No basta para validarlo, pero el satélite no es claramente peor en todos los periodos: con Bitcoin pierde sobre todo por llevar menos Bitcoin, y sin Bitcoin oscila alrededor de cero.
+
+Términos: ver el [glosario](#glosario) al final.
 
 ## 1. Qué se compara
 
@@ -138,7 +140,7 @@ Se repite B 200 veces (con Bitcoin) y 100 veces (sin Bitcoin) comprando ETFs al 
 
 ## 5. Reglas elegidas por el walk-forward
 
-| año de prueba | regla elegida (con datos 2004 → año anterior) | XIRR entreno | ventaja en entreno |
+| año de prueba | regla elegida (con datos 2004 → año anterior) | XIRR de B en entreno | ventaja sobre A en entreno |
 |---|---|---:|---:|
 | 2014 | bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez | 7,50 % | +0,23 pp |
 | 2015 | bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez | 9,16 % | +0,48 pp |
@@ -234,5 +236,15 @@ Se repite el experimento completo (cuadrícula, walk-forward, ventanas y control
 | liquidez remunerada | 2 % anual | con | 18,06 % | 17,07 % | −0,99 pp | −1,01 pp | 20 % | 74 % | no |
 | liquidez remunerada | 2 % anual | sin | 11,41 % | 11,45 % | +0,04 pp | +0,04 pp | 20 % | 70 % | no |
 
+
+## Glosario
+
+- **XIRR**: rentabilidad anual equivalente del dinero aportado, teniendo en cuenta la fecha de cada aportación. Es la métrica clave con aportaciones periódicas.
+- **pp (puntos porcentuales)**: diferencia entre dos porcentajes. Pasar de 11,41 % a 11,43 % es +0,02 pp.
+- **Fuera de muestra**: periodo que no se usó para elegir las reglas. Es la única prueba honesta.
+- **Walk-forward**: cada año se eligen las reglas solo con los años anteriores y se aplican al siguiente, como habría hecho alguien en tiempo real.
+- **Máxima caída**: mayor pérdida desde un máximo, medida sobre la rentabilidad (sin contar aportaciones).
+- **Sharpe**: rentabilidad por unidad de volatilidad (más alto = mejor relación rentabilidad/riesgo).
+- **Control al azar**: B repetido comprando ETFs al azar; sirve para saber si las reglas eligen mejor que la suerte.
 
 Las cifras de este informe salen del código; ninguna está escrita a mano.

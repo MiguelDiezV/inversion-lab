@@ -76,7 +76,6 @@ def build_markdown(cfg: dict, main_d: dict, nobtc: dict, extra_sections: list[st
         f"**Veredicto con los criterios fijados antes de ver los resultados: "
         f"{'satélite VALIDADO' if v['satelite_validado'] else 'satélite NO validado'}.**",
         "",
-        *sensitivity_note(),
         "| criterio (exigido) | con Bitcoin | sin Bitcoin |",
         "|---|---|---|",
     ]
@@ -85,6 +84,9 @@ def build_markdown(cfg: dict, main_d: dict, nobtc: dict, extra_sections: list[st
         md.append(f"| {name} ({req}) | {fmt(a['valor'])} {'✓' if a['cumple'] else '✗'} | "
                   f"{fmt(b['valor'])} {'✓' if b['cumple'] else '✗'} |")
     md += [
+        "",
+        *sensitivity_note(),
+        "Términos: ver el [glosario](#glosario) al final.",
         "",
         "## 1. Qué se compara",
         "",
@@ -222,6 +224,20 @@ def build_markdown(cfg: dict, main_d: dict, nobtc: dict, extra_sections: list[st
     ]
     if extra_sections:
         md += extra_sections
+    md += [
+        "## Glosario",
+        "",
+        "- **XIRR**: rentabilidad anual equivalente del dinero aportado, teniendo en cuenta la fecha de cada aportación. "
+        "Es la métrica clave con aportaciones periódicas.",
+        "- **pp (puntos porcentuales)**: diferencia entre dos porcentajes. Pasar de 11,41 % a 11,43 % es +0,02 pp.",
+        "- **Fuera de muestra**: periodo que no se usó para elegir las reglas. Es la única prueba honesta.",
+        "- **Walk-forward**: cada año se eligen las reglas solo con los años anteriores y se aplican al siguiente, "
+        "como habría hecho alguien en tiempo real.",
+        "- **Máxima caída**: mayor pérdida desde un máximo, medida sobre la rentabilidad (sin contar aportaciones).",
+        "- **Sharpe**: rentabilidad por unidad de volatilidad (más alto = mejor relación rentabilidad/riesgo).",
+        "- **Control al azar**: B repetido comprando ETFs al azar; sirve para saber si las reglas eligen mejor que la suerte.",
+        "",
+    ]
     md += ["Las cifras de este informe salen del código; ninguna está escrita a mano.", ""]
     return "\n".join(md)
 
