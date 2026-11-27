@@ -1,6 +1,6 @@
 # Resumen de la noche (27-nov-2026)
 
-Parámetros: 100 €/mes, núcleo 85 % / satélite 15 %. Todo está en git (9 commits), con `PROGRESO.md`,
+Parámetros: 100 €/mes, núcleo 85 % / satélite 15 %. Todo está en git (un commit por paso importante), con `PROGRESO.md`,
 `RESUMENES.md` (resumen de cada fase) y `DECISIONES.md` (29 decisiones con su motivo).
 
 ## Qué he hecho
