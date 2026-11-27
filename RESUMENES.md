@@ -31,7 +31,7 @@
 - Sin Bitcoin, empate: B gana en solo 2 de 10 ventanas de 3 años (las que incluyen 2020-2022).
 - Ninguna de las 6 variantes (3 familias × liquidez/núcleo) gana a A con Bitcoin; sin Bitcoin, la mejor gana +0,03 puntos.
 - Incluso **a posteriori** (mejor de las 50 reglas en 2004-2026, sobreajustada) la ventaja es de solo +0,13 puntos/año.
-- B tiene algo menos de volatilidad y caída (la liquidez sin invertir amortigua), pero el Sharpe es igual o peor.
+- Riesgo: con Bitcoin, B tiene menos volatilidad (26,1 % vs 28,0 %) y menor caída máxima (−43,1 % vs −48,6 %) porque lleva menos BTC. Sin Bitcoin, volatilidad casi igual (17,8 % vs 18,2 %) y caída máxima 1,7 puntos peor (−34,5 % vs −32,8 %). Sharpe igual o peor en ambos casos.
 - **Veredicto (criterios fijados de antemano): satélite NO validado.**
 
 **Decisiones tomadas por mí**: D8-D17 en `DECISIONES.md` (criterios del veredicto, cuadrícula, periodo de prueba, controles sin BTC y al azar).
