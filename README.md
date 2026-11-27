@@ -43,3 +43,21 @@ Código: `src/inversion_lab/` (`signals.py` reglas, `backtest.py` simulador, `wa
 python scripts/fase3_informe.py
 ```
 Genera [informes/backtest.md](informes/backtest.md) y los gráficos de `informes/figuras/` a partir de `resultados/`.
+
+## Fase 4: informe mensual
+1. Copia `cartera.example.yaml` como `cartera.yaml` y pon tus importes actuales (está en `.gitignore`).
+2. Ejecuta:
+```powershell
+python informe_mensual.py                  # actualiza datos y genera informes/AAAA-MM.md
+python informe_mensual.py --sin-actualizar # sin descargar
+```
+El informe propone cuánto aportar a cada parte del núcleo para acercarse al 80/20 (+ Bitcoin) **sin vender**, muestra el satélite solo si el backtest lo validó (`resultados/principal_veredicto.json`) y lista avisos. Nunca compra ni se conecta al broker.
+
+## Orden completo desde cero
+```powershell
+python scripts/fase1_datos.py
+python scripts/fase2_backtest.py
+python scripts/fase3_informe.py
+python informe_mensual.py
+python -m pytest
+```

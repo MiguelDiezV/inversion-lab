@@ -1,0 +1,11 @@
+# Copia este fichero como `cartera.yaml` (está en .gitignore) y pon tus importes reales.
+# Importes en euros al valor de mercado actual (lo que ves en MyInvestor), por activo.
+# Los identificadores son los de config.yaml. Los activos del satélite son opcionales.
+#
+# ESTOS IMPORTES SON DE EJEMPLO, NO SON UNA CARTERA REAL.
+fecha_valoracion: "2026-11-27"
+aportacion_mensual: 100
+posiciones:
+  world: 6200     # fondo indexado MSCI World
+  em: 1300        # fondo indexado MSCI Emerging Markets
+  btc: 700        # 21Shares Bitcoin Core ETP

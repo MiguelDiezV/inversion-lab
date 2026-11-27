@@ -12,6 +12,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from . import metrics as M  # noqa: E402
+from .fmt import num, pct, pts  # noqa: E402,F401
 
 # Paleta validada (dataviz/validate_palette.js): A azul, B naranja; texto y rejilla neutros.
 COLOR_A = "#257de0"
@@ -44,21 +45,8 @@ def _pct(x, _=None):
     return f"{x * 100:.0f} %"
 
 
-def pct(x: float, d: int = 2) -> str:
-    """Porcentaje en formato español: 0.1234 -> '12,34 %'."""
-    return f"{x * 100:.{d}f} %".replace(".", ",").replace("-", "−")
-
-
-def pts(x: float, d: int = 2) -> str:
-    """Diferencia en puntos porcentuales con signo: 0.0123 -> '+1,23 pp'."""
-    return f"{x * 100:+.{d}f}".replace(".", ",").replace("-", "−") + " pp"
-
-
-def num(x: float, d: int = 2, sign: bool = False) -> str:
-    return (f"{x:+.{d}f}" if sign else f"{x:.{d}f}").replace(".", ",").replace("-", "−")
-
-
 def load(results_dir: Path, prefix: str) -> dict:
+    """Lee los resultados de la Fase 2 con un prefijo dado ('principal', 'sin_btc')."""
     r = results_dir
     out = {
         "oos": pd.read_csv(r / f"{prefix}_fuera_de_muestra.csv"),

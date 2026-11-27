@@ -4,7 +4,7 @@ Generado automáticamente por `scripts/fase3_informe.py` el 2026-11-27 con los d
 
 ## Conclusión
 
-1. **Fuera de muestra (2014-01 → 2026-11), B pierde frente a A por −1,00 pp de XIRR anual** (17,09 % frente a 18,09 %); sin Bitcoin, +0,02 pp: empate práctico.
+1. **Fuera de muestra (2014-01 → 2026-11), B pierde frente a A por −0,99 pp de XIRR anual** (17,07 % frente a 18,06 %); sin Bitcoin, +0,02 pp: empate práctico.
 2. Como sin Bitcoin la diferencia casi desaparece, la desventaja con Bitcoin se debe sobre todo a que el núcleo de B es el 85 % y lleva menos Bitcoin, no a que el satélite elija mal.
 3. Riesgo: con Bitcoin B cae menos (−43,1 % vs −48,6 %); sin Bitcoin cae más (−34,5 % vs −32,8 %). El Sharpe no mejora en ninguno de los dos casos.
 4. **No es estable**: B gana en 2 de 10 ventanas de 3 años con Bitcoin y en 2 de 10 sin él; incluso la mejor regla elegida a posteriori solo gana +0,13 pp al año en todo el periodo 2004-2026.
@@ -14,7 +14,7 @@ Generado automáticamente por `scripts/fase3_informe.py` el 2026-11-27 con los d
 
 | criterio (exigido) | con Bitcoin | sin Bitcoin |
 |---|---|---|
-| Exceso de XIRR de B sobre A (≥ +0,25 pp) | −1,00 pp ✗ | +0,02 pp ✗ |
+| Exceso de XIRR de B sobre A (≥ +0,25 pp) | −0,99 pp ✗ | +0,02 pp ✗ |
 | Ventanas de 3 años en que gana B (≥ 60 %) | 20 % ✗ | 20 % ✗ |
 | Cuánto peor es la máxima caída de B (negativo = mejor) (≤ +2 pp) | −5,5 pp ✓ | +1,7 pp ✓ |
 | % de selecciones al azar que B supera (≥ 75 %) | 78 % ✓ | 69 % ✗ |
@@ -34,29 +34,29 @@ Generado automáticamente por `scripts/fase3_informe.py` el 2026-11-27 con los d
 
 | estrategia | aportado | valor final | XIRR | vs A | volatilidad | máx. caída | recuperación | Sharpe | operaciones | comisiones | peso BTC al final | peso satélite al final |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A · núcleo | 15.500 € | 54.916 € | 18,09 % | +0,00 pp | 28,0 % | −48,6 % | 427 días | 0,71 | 456 | 146 € | 41 % | 0 % |
-| B · walk-forward (todas las reglas) | 15.500 € | 51.061 € | 17,09 % | −1,00 pp | 26,1 % | −43,1 % | 427 días | 0,71 | 480 | 170 € | 36 % | 8 % |
-| B · regla fija elegida en entrenamiento (bajo MA200≥10%, top1, sin señal→liquidez) | 15.500 € | 50.961 € | 17,07 % | −1,02 pp | 26,1 % | −43,2 % | 427 días | 0,71 | 484 | 174 € | 36 % | 10 % |
-| B · walk-forward solo caída desde máximos, sin señal→liquidez | 15.500 € | 50.969 € | 17,07 % | −1,02 pp | 26,1 % | −43,2 % | 427 días | 0,71 | 499 | 189 € | 36 % | 10 % |
-| B · walk-forward solo caída desde máximos, sin señal→núcleo | 15.500 € | 52.297 € | 17,42 % | −0,67 pp | 26,9 % | −45,3 % | 427 días | 0,71 | 515 | 205 € | 38 % | 4 % |
-| B · walk-forward solo bajo media 200 días, sin señal→liquidez | 15.500 € | 50.961 € | 17,07 % | −1,02 pp | 26,1 % | −43,2 % | 427 días | 0,71 | 484 | 174 € | 36 % | 10 % |
-| B · walk-forward solo bajo media 200 días, sin señal→núcleo | 15.500 € | 53.064 € | 17,62 % | −0,47 pp | 27,2 % | −46,0 % | 427 días | 0,71 | 527 | 217 € | 39 % | 5 % |
-| B · walk-forward solo peor rendimiento, sin señal→liquidez | 15.500 € | 50.721 € | 17,00 % | −1,09 pp | 26,3 % | −43,7 % | 427 días | 0,70 | 558 | 248 € | 36 % | 9 % |
-| B · walk-forward solo peor rendimiento, sin señal→núcleo | 15.500 € | 51.106 € | 17,11 % | −0,98 pp | 26,5 % | −44,3 % | 427 días | 0,70 | 571 | 261 € | 37 % | 8 % |
+| A · núcleo | 15.500 € | 54.806 € | 18,06 % | +0,00 pp | 28,0 % | −48,6 % | 427 días | 0,71 | 456 | 146 € | 41 % | 0 % |
+| B · walk-forward (todas las reglas) | 15.500 € | 50.968 € | 17,07 % | −0,99 pp | 26,1 % | −43,1 % | 427 días | 0,71 | 480 | 170 € | 36 % | 8 % |
+| B · regla fija elegida en entrenamiento (bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez) | 15.500 € | 50.868 € | 17,04 % | −1,02 pp | 26,1 % | −43,2 % | 427 días | 0,71 | 484 | 174 € | 36 % | 10 % |
+| B · walk-forward solo caída desde máximos, sin señal→liquidez | 15.500 € | 50.877 € | 17,04 % | −1,02 pp | 26,1 % | −43,2 % | 427 días | 0,70 | 499 | 189 € | 36 % | 10 % |
+| B · walk-forward solo caída desde máximos, sin señal→núcleo | 15.500 € | 52.198 € | 17,39 % | −0,67 pp | 26,9 % | −45,3 % | 427 días | 0,71 | 515 | 205 € | 38 % | 4 % |
+| B · walk-forward solo bajo media 200 días, sin señal→liquidez | 15.500 € | 50.868 € | 17,04 % | −1,02 pp | 26,1 % | −43,2 % | 427 días | 0,71 | 484 | 174 € | 36 % | 10 % |
+| B · walk-forward solo bajo media 200 días, sin señal→núcleo | 15.500 € | 52.962 € | 17,59 % | −0,47 pp | 27,2 % | −46,0 % | 427 días | 0,71 | 527 | 217 € | 39 % | 5 % |
+| B · walk-forward solo peor rendimiento, sin señal→liquidez | 15.500 € | 50.629 € | 16,98 % | −1,08 pp | 26,3 % | −43,7 % | 427 días | 0,70 | 558 | 248 € | 36 % | 9 % |
+| B · walk-forward solo peor rendimiento, sin señal→núcleo | 15.500 € | 51.012 € | 17,08 % | −0,98 pp | 26,5 % | −44,3 % | 427 días | 0,70 | 571 | 261 € | 36 % | 8 % |
 
 ### Sin Bitcoin (control: aísla el efecto del satélite)
 
 | estrategia | aportado | valor final | XIRR | vs A | volatilidad | máx. caída | recuperación | Sharpe | operaciones | comisiones | peso BTC al final | peso satélite al final |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A · núcleo | 15.500 € | 33.881 € | 11,42 % | +0,00 pp | 18,2 % | −32,8 % | 284 días | 0,65 | 310 | 0 € | 0 % | 0 % |
-| B · walk-forward (todas las reglas) | 15.500 € | 33.927 € | 11,44 % | +0,02 pp | 17,8 % | −34,5 % | 291 días | 0,65 | 338 | 28 € | 0 % | 14 % |
-| B · regla fija elegida en entrenamiento (bajo MA200≥10%, top1, sin señal→liquidez) | 15.500 € | 33.927 € | 11,44 % | +0,02 pp | 17,8 % | −34,5 % | 291 días | 0,65 | 338 | 28 € | 0 % | 14 % |
-| B · walk-forward solo caída desde máximos, sin señal→liquidez | 15.500 € | 33.935 € | 11,44 % | +0,02 pp | 17,8 % | −34,9 % | 297 días | 0,65 | 353 | 43 € | 0 % | 15 % |
-| B · walk-forward solo caída desde máximos, sin señal→núcleo | 15.500 € | 33.956 € | 11,45 % | +0,03 pp | 18,1 % | −34,0 % | 291 días | 0,66 | 418 | 108 € | 0 % | 10 % |
-| B · walk-forward solo bajo media 200 días, sin señal→liquidez | 15.500 € | 33.927 € | 11,44 % | +0,02 pp | 17,8 % | −34,5 % | 291 días | 0,65 | 338 | 28 € | 0 % | 14 % |
-| B · walk-forward solo bajo media 200 días, sin señal→núcleo | 15.500 € | 33.844 € | 11,40 % | −0,02 pp | 18,1 % | −33,5 % | 291 días | 0,66 | 411 | 101 € | 0 % | 9 % |
-| B · walk-forward solo peor rendimiento, sin señal→liquidez | 15.500 € | 33.687 € | 11,34 % | −0,08 pp | 18,1 % | −34,1 % | 291 días | 0,64 | 412 | 102 € | 0 % | 14 % |
-| B · walk-forward solo peor rendimiento, sin señal→núcleo | 15.500 € | 33.725 € | 11,35 % | −0,06 pp | 18,0 % | −33,7 % | 291 días | 0,65 | 441 | 131 € | 0 % | 13 % |
+| A · núcleo | 15.500 € | 33.867 € | 11,41 % | +0,00 pp | 18,2 % | −32,8 % | 284 días | 0,65 | 310 | 0 € | 0 % | 0 % |
+| B · walk-forward (todas las reglas) | 15.500 € | 33.912 € | 11,43 % | +0,02 pp | 17,8 % | −34,5 % | 291 días | 0,65 | 338 | 28 € | 0 % | 14 % |
+| B · regla fija elegida en entrenamiento (bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez) | 15.500 € | 33.912 € | 11,43 % | +0,02 pp | 17,8 % | −34,5 % | 291 días | 0,65 | 338 | 28 € | 0 % | 14 % |
+| B · walk-forward solo caída desde máximos, sin señal→liquidez | 15.500 € | 33.921 € | 11,43 % | +0,02 pp | 17,8 % | −34,9 % | 297 días | 0,65 | 353 | 43 € | 0 % | 15 % |
+| B · walk-forward solo caída desde máximos, sin señal→núcleo | 15.500 € | 33.941 € | 11,44 % | +0,03 pp | 18,1 % | −34,0 % | 291 días | 0,66 | 418 | 108 € | 0 % | 10 % |
+| B · walk-forward solo bajo media 200 días, sin señal→liquidez | 15.500 € | 33.912 € | 11,43 % | +0,02 pp | 17,8 % | −34,5 % | 291 días | 0,65 | 338 | 28 € | 0 % | 14 % |
+| B · walk-forward solo bajo media 200 días, sin señal→núcleo | 15.500 € | 33.830 € | 11,40 % | −0,02 pp | 18,1 % | −33,5 % | 291 días | 0,66 | 411 | 101 € | 0 % | 9 % |
+| B · walk-forward solo peor rendimiento, sin señal→liquidez | 15.500 € | 33.672 € | 11,33 % | −0,08 pp | 18,1 % | −34,1 % | 291 días | 0,64 | 412 | 102 € | 0 % | 14 % |
+| B · walk-forward solo peor rendimiento, sin señal→núcleo | 15.500 € | 33.710 € | 11,35 % | −0,06 pp | 18,0 % | −33,7 % | 291 días | 0,65 | 441 | 131 € | 0 % | 13 % |
 
 XIRR: rentabilidad anual del dinero aportado, teniendo en cuenta cuándo entra cada aportación. Volatilidad, máxima caída, recuperación (días desde el mínimo hasta recuperar el máximo previo) y Sharpe (tipo libre de riesgo 0) se calculan sobre la rentabilidad ponderada por tiempo, para que las aportaciones no maquillen las caídas.
 
@@ -134,19 +134,19 @@ Se repite B 200 veces (con Bitcoin) y 100 veces (sin Bitcoin) comprando ETFs al 
 
 | año de prueba | regla elegida (con datos 2004 → año anterior) | XIRR entreno | ventaja en entreno |
 |---|---|---:|---:|
-| 2014 | bajo MA200≥10%, top1, sin señal→liquidez | 7,50 % | +0,23 pp |
-| 2015 | bajo MA200≥10%, top1, sin señal→liquidez | 9,16 % | +0,48 pp |
-| 2016 | bajo MA200≥10%, top1, sin señal→liquidez | 9,13 % | +0,53 pp |
-| 2017 | bajo MA200≥10%, top1, sin señal→liquidez | 9,60 % | +0,55 pp |
-| 2018 | bajo MA200≥10%, top1, sin señal→liquidez | 10,90 % | +0,12 pp |
-| 2019 | bajo MA200≥10%, top1, sin señal→liquidez | 8,17 % | +0,39 pp |
-| 2020 | bajo MA200≥10%, top1, sin señal→liquidez | 10,31 % | +0,35 pp |
-| 2021 | caída≥30%, top1, sin señal→núcleo | 10,85 % | −0,02 pp |
-| 2022 | caída≥30%, top1, sin señal→núcleo | 12,77 % | +0,02 pp |
-| 2023 | bajo MA200≥10%, top1, sin señal→liquidez | 9,75 % | +0,40 pp |
-| 2024 | bajo MA200≥10%, top1, sin señal→liquidez | 10,97 % | +0,14 pp |
-| 2025 | caída≥30%, top1, sin señal→núcleo | 12,96 % | +0,01 pp |
-| 2026 | caída≥30%, top1, sin señal→núcleo | 12,13 % | +0,00 pp |
+| 2014 | bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez | 7,50 % | +0,23 pp |
+| 2015 | bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez | 9,16 % | +0,48 pp |
+| 2016 | bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez | 9,13 % | +0,53 pp |
+| 2017 | bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez | 9,60 % | +0,55 pp |
+| 2018 | bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez | 10,90 % | +0,12 pp |
+| 2019 | bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez | 8,17 % | +0,39 pp |
+| 2020 | bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez | 10,31 % | +0,35 pp |
+| 2021 | caída desde máx. 12 m ≥ 30 %, compra 1, sin señal → núcleo | 10,85 % | −0,02 pp |
+| 2022 | caída desde máx. 12 m ≥ 30 %, compra 1, sin señal → núcleo | 12,77 % | +0,02 pp |
+| 2023 | bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez | 9,75 % | +0,40 pp |
+| 2024 | bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez | 10,97 % | +0,14 pp |
+| 2025 | caída desde máx. 12 m ≥ 30 %, compra 1, sin señal → núcleo | 12,96 % | +0,01 pp |
+| 2026 | caída desde máx. 12 m ≥ 30 %, compra 1, sin señal → núcleo | 12,13 % | +0,00 pp |
 
 La ventaja que cada regla mostraba en su entrenamiento (última columna) es pequeña (décimas de punto) y no se mantiene fuera de muestra: es la huella típica del sobreajuste.
 
@@ -156,9 +156,9 @@ Estas cifras usan datos que también sirvieron para elegir las reglas, así que 
 
 | estrategia | aportado | valor final | XIRR | vs A | volatilidad | máx. caída | recuperación | Sharpe | operaciones | comisiones | peso BTC al final | peso satélite al final |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A · núcleo | 27.500 € | 125.270 € | 11,62 % | +0,00 pp | 21,8 % | −52,9 % | 1256 días | 0,55 | 696 | 146 € | 18 % | 0 % |
-| B · regla de 2014 aplicada desde 2004 + walk-forward | 27.500 € | 127.675 € | 11,76 % | +0,13 pp | 21,1 % | −53,1 % | 1243 días | 0,56 | 746 | 196 € | 14 % | 16 % |
-| B · mejor regla de la cuadrícula a posteriori (bajo MA200≥10%, top1, sin señal→liquidez) — SOBREAJUSTADA | 27.500 € | 127.575 € | 11,75 % | +0,13 pp | 21,1 % | −53,1 % | 1243 días | 0,56 | 750 | 200 € | 14 % | 17 % |
+| A · núcleo | 27.500 € | 125.128 € | 11,62 % | +0,00 pp | 21,8 % | −52,9 % | 1256 días | 0,55 | 696 | 146 € | 18 % | 0 % |
+| B · regla de 2014 aplicada desde 2004 + walk-forward | 27.500 € | 127.549 € | 11,75 % | +0,13 pp | 21,1 % | −53,1 % | 1243 días | 0,56 | 746 | 196 € | 14 % | 16 % |
+| B · mejor regla de la cuadrícula a posteriori (bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez) — SOBREAJUSTADA | 27.500 € | 127.449 € | 11,74 % | +0,13 pp | 21,1 % | −53,1 % | 1243 días | 0,56 | 750 | 200 € | 14 % | 17 % |
 
 ## 7. Efecto fiscal en España (estimación simple)
 
@@ -166,8 +166,8 @@ Estas cifras usan datos que también sirvieron para elegir las reglas, así que 
 
 | estrategia | valor bruto | ganancia | IRPF estimado | tipo efectivo | valor neto |
 |---|---:|---:|---:|---:|---:|
-| A · núcleo | 54.916 € | 39.416 € | 8.157 € | 20,7 % | 46.759 € |
-| B · walk-forward | 51.061 € | 35.561 € | 7.348 € | 20,7 % | 43.713 € |
+| A · núcleo | 54.806 € | 39.306 € | 8.134 € | 20,7 % | 46.672 € |
+| B · walk-forward | 50.968 € | 35.468 € | 7.328 € | 20,7 % | 43.640 € |
 
 - **Diferencia clave**: el núcleo está en **fondos indexados**, que se pueden traspasar a otro fondo sin tributar (se puede reequilibrar o cambiar de gestora difiriendo el impuesto). El satélite está en **ETFs**, que no admiten traspaso: cualquier venta tributa.
 - Si el satélite se gestionase rotando (vender lo que ya se recuperó para comprar lo que está barato), adelantar el impuesto costaría, con un 8 % anual y una rotación al año durante 12 años, en torno a un 4,7 % del valor final neto del satélite (≈ 0,71 % de la cartera total). Es otro coste en contra del satélite que el backtest (que nunca vende) no incluye.

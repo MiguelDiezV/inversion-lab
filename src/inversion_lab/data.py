@@ -101,7 +101,7 @@ def get_series(ticker: str, start: str, refresh: bool = False, raw_dir: Path = R
             s = fn()
             s = s[s.index >= pd.Timestamp(start)]
             out = pd.DataFrame({"date": s.index, "close": s.values, "source": source})
-            out.to_csv(path, index=False)
+            out.to_csv(path, index=False, float_format="%.6f")
             return s, source
         except Exception as err:  # noqa: BLE001
             errors.append(f"{source}: {err}")
@@ -127,7 +127,8 @@ def get_fx(cfg: dict, refresh: bool = False, raw_dir: Path = RAW_DIR) -> tuple[p
     else:
         try:
             fred = fetch_fred(cfg["divisa"]["fred_alternativa"])
-            pd.DataFrame({"date": fred.index, "close": fred.values, "source": "fred"}).to_csv(fred_path, index=False)
+            pd.DataFrame({"date": fred.index, "close": fred.values, "source": "fred"}).to_csv(
+                fred_path, index=False, float_format="%.6f")
         except Exception as err:  # noqa: BLE001
             log.warning("FRED no disponible: %s", err)
             if fred_path.exists():

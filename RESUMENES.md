@@ -22,15 +22,15 @@
 - Métricas: valor final, aportado, XIRR, volatilidad, máxima caída, recuperación, Sharpe, operaciones y comisiones. Estimación fiscal al liquidar.
 - 47 tests (XIRR, máxima caída, divisa, **ausencia de mirar al futuro** con precios futuros alterados, contabilidad del dinero, comisiones, IRPF).
 
-**Resultados clave (fuera de muestra, ene-2014 → nov-2026, 15.500 € aportados)**
+**Resultados clave (fuera de muestra, ene-2014 → nov-2026, 15.500 € aportados)** — cifras actualizadas con los datos definitivos del 27-nov-2026 (la primera ejecución daba −1,00 pp; diferencia por el cierre del último día).
 | | A núcleo | B walk-forward | diferencia |
 |---|---|---|---|
-| Con Bitcoin (5 % del núcleo) | XIRR 18,09 %, 54.916 € | XIRR 17,09 %, 51.061 € | **−1,00 puntos/año** |
-| Sin Bitcoin (control) | XIRR 11,42 %, 33.881 € | XIRR 11,44 %, 33.927 € | +0,02 puntos/año |
+| Con Bitcoin (5 % del núcleo) | XIRR 18,06 %, 54.806 € | XIRR 17,07 %, 50.968 € | **−0,99 pp/año** |
+| Sin Bitcoin (control) | XIRR 11,41 %, 33.867 € | XIRR 11,43 %, 33.912 € | +0,02 pp/año |
 - Con Bitcoin, la mayor parte de la pérdida de B viene de que su núcleo es el 85 %: lleva un 15 % menos de Bitcoin.
 - Sin Bitcoin, empate: B gana en solo 2 de 10 ventanas de 3 años (las que incluyen 2020-2022).
 - Ninguna de las 6 variantes (3 familias × liquidez/núcleo) gana a A con Bitcoin; sin Bitcoin, la mejor gana +0,03 puntos.
-- Incluso **a posteriori** (mejor de las 50 reglas en 2004-2026, sobreajustada) la ventaja es de solo +0,13 puntos/año.
+- Incluso **a posteriori** (mejor de las 50 reglas en 2004-2026, sobreajustada) la ventaja es de solo +0,13 pp/año con Bitcoin y +0,42 pp/año sin él.
 - Riesgo: con Bitcoin, B tiene menos volatilidad (26,1 % vs 28,0 %) y menor caída máxima (−43,1 % vs −48,6 %) porque lleva menos BTC. Sin Bitcoin, volatilidad casi igual (17,8 % vs 18,2 %) y caída máxima 1,7 puntos peor (−34,5 % vs −32,8 %). Sharpe igual o peor en ambos casos.
 - **Veredicto (criterios fijados de antemano): satélite NO validado.**
 
@@ -42,7 +42,7 @@
 - 5 gráficos en `informes/figuras/`: valor, caídas, XIRR por ventanas de 3 y 5 años, control al azar. Paleta validada para daltonismo; B con línea discontinua además del color.
 
 **Conclusión del backtest**
-1. Fuera de muestra (2014-2026), B pierde −1,00 pp de XIRR con Bitcoin; sin Bitcoin, +0,02 pp (empate).
+1. Fuera de muestra (2014-2026), B pierde −0,99 pp de XIRR con Bitcoin; sin Bitcoin, +0,02 pp (empate).
 2. La desventaja con Bitcoin viene de que B lleva menos Bitcoin, no de que el satélite elija mal.
 3. Con Bitcoin B cae menos; sin Bitcoin cae algo más. Sharpe igual o peor.
 4. No es estable: B gana en 2 de 10 ventanas de 3 años. La mejor regla a posteriori solo gana +0,13 pp/año.
@@ -51,3 +51,14 @@
 **Hallazgo extra**: sin reequilibrar, el 5 % de Bitcoin acaba siendo el 41 % de la cartera A (por eso su caída máxima es −48,6 %).
 
 **Decisión que normalmente te pediría**: ¿hacer la Fase 4? Según tus instrucciones la hago igualmente, recomendando solo el núcleo.
+
+## Fase 4: Informe mensual (completada, recomendando solo el núcleo)
+**Qué he hecho**
+- `informe_mensual.py` (raíz) + `src/inversion_lab/monthly.py`: actualiza datos (si falla, usa la caché y lo avisa), lee `cartera.yaml` (o `cartera.example.yaml` si no existe, avisándolo), y genera `informes/AAAA-MM.md`.
+- Reparto de la aportación **sin vender**: aporta más a lo que está por debajo de su peso objetivo (76 % World / 19 % EM / 5 % BTC).
+- Como el backtest no valida el satélite (lo lee de `resultados/principal_veredicto.json`), el informe pone **0 € al satélite**, explica por qué con la tabla de criterios, y muestra las señales de la regla vigente solo "en observación". Si un día el veredicto cambia, el informe pasa a proponer el satélite automáticamente.
+- Avisos: cartera de ejemplo, desviación > 5 pp de un peso (con meses estimados para corregirla solo aportando), comisión > 2 % de una compra (Bitcoin), concentración > 60 %, exposición aproximada al dólar, datos antiguos, y en los candidatos "se hunde" (−30 % en 12 m) o "sigue cayendo" (−10 % en 3 m).
+- `cartera.yaml` en `.gitignore`; `cartera.example.yaml` con importes de ejemplo. Pie obligatorio en cada informe.
+- 16 tests nuevos (64 en total).
+
+**Resultado con la cartera de ejemplo (nov-2026)**: 100 € → 28,05 € MSCI World, 71,95 € MSCI EM, 0 € Bitcoin (está sobreponderado: 8,5 % vs 5 %), 0 € satélite. Ninguno de los 16 candidatos cumple la regla vigente (caída ≥ 30 %).

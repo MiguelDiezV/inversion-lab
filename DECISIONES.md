@@ -33,3 +33,13 @@ Criterio general: la opción más prudente y que menos favorezca artificialmente
 | D18 | **El informe muestra en paralelo "con Bitcoin" y "sin Bitcoin"**, y la conclusión usa ambos. | Con Bitcoin la comparación mezcla dos efectos (menos BTC en B y el satélite en sí). |
 | D19 | **Se añade el peso final de Bitcoin y del satélite** a las tablas. | El 5 % de BTC sin reequilibrar llega al 41 % de la cartera: cambia el perfil de riesgo y el usuario debería saberlo. |
 | D20 | Formato numérico español (coma decimal, "pp" = puntos porcentuales). | Informes en español. |
+
+## Fase 4: informe mensual
+| # | Decisión | Motivo |
+|---|---|---|
+| D21 | **He hecho la Fase 4 sin tu aprobación**, como pediste, recomendando **solo el núcleo**. | Instrucción explícita de la sesión nocturna. |
+| D22 | **El informe lee el veredicto del backtest** (`resultados/principal_veredicto.json`) en vez de tenerlo fijo: si no está validado, 0 € al satélite; si lo estuviera, aplicaría la regla vigente del walk-forward con el 85/15. | Las cifras salen del código; si en el futuro el veredicto cambia, el informe se adapta sin tocarlo. |
+| D23 | **Las señales del satélite se muestran igualmente**, en una sección "en observación (NO son una recomendación)". | Permite ver que el sistema funciona sin proponer compras no validadas. Si prefieres que no aparezcan, se puede quitar la sección. |
+| D24 | **Reparto sin vender**: la aportación va en proporción a lo que le falta a cada activo para su peso objetivo tras aportar. Objetivos del núcleo: 76 % World / 19 % EM / 5 % BTC. | Vender tributa (ETP) o, en fondos, obliga a traspasos; con aportaciones se corrige poco a poco. |
+| D25 | **Umbrales de aviso** (en `config.yaml > informe_mensual`): desviación de peso > 5 pp, comisión > 2 % de la compra, activo > 60 % de la cartera, candidato con −30 % en 12 meses o −10 % en 3 meses. Exposición al dólar estimada con pesos aproximados de EE. UU. (MSCI World ~70 %). | Valores razonables y conservadores; el peso de EE. UU. es aproximado y está marcado así. |
+| D26 | **Al actualizar datos, el informe mensual sobrescribe `data/raw/`**. Los brutos se guardan con 6 decimales para que git no registre ruido de redondeo de Yahoo. Los resultados del backtest corresponden a los datos del commit en que se generaron. | Yahoo devuelve diferencias de ~10⁻⁶ en cada descarga; sin redondear, cada actualización reescribía 90.000 líneas. |

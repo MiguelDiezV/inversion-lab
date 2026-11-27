@@ -1,51 +1,51 @@
 regla,family,fallback,top_k,xirr,exceso_xirr
-"caída≥10%, top1, sin señal→liquidez",drawdown,cash,1,0.10461778013379465,0.0013949589358784042
-"caída≥15%, top1, sin señal→liquidez",drawdown,cash,1,0.1059236530899056,0.002700831891989358
-"caída≥20%, top1, sin señal→liquidez",drawdown,cash,1,0.10282647681656051,-0.0003963443813557316
-"caída≥25%, top1, sin señal→liquidez",drawdown,cash,1,0.10308187576189544,-0.00014094543602080623
-"caída≥30%, top1, sin señal→liquidez",drawdown,cash,1,0.10443219667703744,0.0012093754791211997
-"bajo MA200≥0%, top1, sin señal→liquidez",ma200,cash,1,0.10515543248518507,0.0019326112872688206
-"bajo MA200≥5%, top1, sin señal→liquidez",ma200,cash,1,0.10567386564966401,0.0024510444517477636
-"bajo MA200≥10%, top1, sin señal→liquidez",ma200,cash,1,0.1074006470101305,0.00417782581221425
-"peor 3m y <0, top1, sin señal→liquidez",reversal,cash,1,0.1045268178603576,0.0013039966624413535
-"peor 6m y <0, top1, sin señal→liquidez",reversal,cash,1,0.1049208967363702,0.0016980755384539553
-"peor 12m y <0, top1, sin señal→liquidez",reversal,cash,1,0.10587690473587867,0.002654083537962426
-"caída≥10%, top1, sin señal→núcleo",drawdown,core,1,0.10439903174987473,0.0011762105519584898
-"caída≥15%, top1, sin señal→núcleo",drawdown,core,1,0.10367486089798489,0.00045203970006864325
-"caída≥20%, top1, sin señal→núcleo",drawdown,core,1,0.1035113639598543,0.00028854276193805706
-"caída≥25%, top1, sin señal→núcleo",drawdown,core,1,0.10353788050694127,0.00031505930902502033
-"caída≥30%, top1, sin señal→núcleo",drawdown,core,1,0.10352248045230276,0.0002996592543865195
-"bajo MA200≥0%, top1, sin señal→núcleo",ma200,core,1,0.10501147800449948,0.0017886568065832303
-"bajo MA200≥5%, top1, sin señal→núcleo",ma200,core,1,0.10422809500603511,0.0010052738081188645
-"bajo MA200≥10%, top1, sin señal→núcleo",ma200,core,1,0.10361389719280796,0.0003910759948917153
-"peor 3m y <0, top1, sin señal→núcleo",reversal,core,1,0.10448264986199965,0.0012598286640834039
-"peor 6m y <0, top1, sin señal→núcleo",reversal,core,1,0.10488653277797491,0.001663711580058666
-"peor 12m y <0, top1, sin señal→núcleo",reversal,core,1,0.1047176393790135,0.0014948181810972572
-"peor 3m, top1, sin señal→liquidez",reversal,cash,1,0.10452428805375266,0.0013014668558364167
-"peor 6m, top1, sin señal→liquidez",reversal,cash,1,0.10489819978825109,0.0016753785903348417
-"peor 12m, top1, sin señal→liquidez",reversal,cash,1,0.10469449682202273,0.0014716756241064805
-"caída≥10%, top3, sin señal→liquidez",drawdown,cash,3,0.10314590359634233,-7.691760157391148e-05
-"caída≥15%, top3, sin señal→liquidez",drawdown,cash,3,0.1051165426499718,0.0018937214520555606
-"caída≥20%, top3, sin señal→liquidez",drawdown,cash,3,0.1021971642167268,-0.001025656981189449
-"caída≥25%, top3, sin señal→liquidez",drawdown,cash,3,0.1024283039559772,-0.0007945172419390467
-"caída≥30%, top3, sin señal→liquidez",drawdown,cash,3,0.10325084445532243,2.8023257406181723e-05
-"bajo MA200≥0%, top3, sin señal→liquidez",ma200,cash,3,0.10379646510054759,0.0005736439026313433
-"bajo MA200≥5%, top3, sin señal→liquidez",ma200,cash,3,0.10486950230398082,0.0016466811060645709
-"bajo MA200≥10%, top3, sin señal→liquidez",ma200,cash,3,0.10698062161031291,0.003757800412396664
-"peor 3m y <0, top3, sin señal→liquidez",reversal,cash,3,0.10281929529747977,-0.0004035259004364772
-"peor 6m y <0, top3, sin señal→liquidez",reversal,cash,3,0.10331939838064336,9.657718272711169e-05
-"peor 12m y <0, top3, sin señal→liquidez",reversal,cash,3,0.10435000069035202,0.0011271794924357786
-"caída≥10%, top3, sin señal→núcleo",drawdown,core,3,0.10281630499350151,-0.0004065162044147308
-"caída≥15%, top3, sin señal→núcleo",drawdown,core,3,0.1027944703845996,-0.00042835081331664415
-"caída≥20%, top3, sin señal→núcleo",drawdown,core,3,0.10290544097365448,-0.00031738022426176793
-"caída≥25%, top3, sin señal→núcleo",drawdown,core,3,0.10310286327556487,-0.0001199579223513797
-"caída≥30%, top3, sin señal→núcleo",drawdown,core,3,0.10321468748662184,-8.133711294405765e-06
-"bajo MA200≥0%, top3, sin señal→núcleo",ma200,core,3,0.10338394168494539,0.00016112048702913995
-"bajo MA200≥5%, top3, sin señal→núcleo",ma200,core,3,0.10341951337922661,0.0001966921813103678
-"bajo MA200≥10%, top3, sin señal→núcleo",ma200,core,3,0.10342970466550985,0.00020688346759360765
-"peor 3m y <0, top3, sin señal→núcleo",reversal,core,3,0.10274830041422392,-0.0004745207836923254
-"peor 6m y <0, top3, sin señal→núcleo",reversal,core,3,0.10323216660571502,9.345407798774796e-06
-"peor 12m y <0, top3, sin señal→núcleo",reversal,core,3,0.1031987905977451,-2.4030600171143224e-05
-"peor 3m, top3, sin señal→liquidez",reversal,cash,3,0.1022670949452168,-0.0009557262526994487
-"peor 6m, top3, sin señal→liquidez",reversal,cash,3,0.10244785319687565,-0.000774968001040599
-"peor 12m, top3, sin señal→liquidez",reversal,cash,3,0.10270777007292249,-0.0005150511249937539
+"caída desde máx. 12 m ≥ 10 %, compra 1, sin señal → liquidez",drawdown,cash,1,0.10458650637296953,0.001395007351057409
+"caída desde máx. 12 m ≥ 15 %, compra 1, sin señal → liquidez",drawdown,cash,1,0.10589246594284939,0.00270096692093727
+"caída desde máx. 12 m ≥ 20 %, compra 1, sin señal → liquidez",drawdown,cash,1,0.10279521282279641,-0.00039628619911570573
+"caída desde máx. 12 m ≥ 25 %, compra 1, sin señal → liquidez",drawdown,cash,1,0.10305062967902152,-0.00014086934289059272
+"caída desde máx. 12 m ≥ 30 %, compra 1, sin señal → liquidez",drawdown,cash,1,0.10440122198353981,0.0012097229616276906
+"bajo media 200 d ≥ 0 %, compra 1, sin señal → liquidez",ma200,cash,1,0.10512418182151613,0.001932682799604013
+"bajo media 200 d ≥ 5 %, compra 1, sin señal → liquidez",ma200,cash,1,0.10564268177979692,0.0024511827578848067
+"bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez",ma200,cash,1,0.10736953036778951,0.004178031345877395
+"peor rend. 3 m y negativo, compra 1, sin señal → liquidez",reversal,cash,1,0.10449554126828202,0.001304042246369902
+"peor rend. 6 m y negativo, compra 1, sin señal → liquidez",reversal,cash,1,0.10488965124487613,0.0016981522229640167
+"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",reversal,cash,1,0.1058457006127719,0.0026542015908597866
+"caída desde máx. 12 m ≥ 10 %, compra 1, sin señal → núcleo",drawdown,core,1,0.10436775031437887,0.0011762512924667484
+"caída desde máx. 12 m ≥ 15 %, compra 1, sin señal → núcleo",drawdown,core,1,0.10364355420268333,0.0004520551807712103
+"caída desde máx. 12 m ≥ 20 %, compra 1, sin señal → núcleo",drawdown,core,1,0.10348005176717899,0.00028855274526687347
+"caída desde máx. 12 m ≥ 25 %, compra 1, sin señal → núcleo",drawdown,core,1,0.1035065693301932,0.00031507030828108185
+"caída desde máx. 12 m ≥ 30 %, compra 1, sin señal → núcleo",drawdown,core,1,0.10349116869957051,0.00029966967765839014
+"bajo media 200 d ≥ 0 %, compra 1, sin señal → núcleo",ma200,core,1,0.10498021791501226,0.001788718893100144
+"bajo media 200 d ≥ 5 %, compra 1, sin señal → núcleo",ma200,core,1,0.10419680810468217,0.0010053090827700506
+"bajo media 200 d ≥ 10 %, compra 1, sin señal → núcleo",ma200,core,1,0.10358258875774357,0.00039108973583144857
+"peor rend. 3 m y negativo, compra 1, sin señal → núcleo",reversal,core,1,0.10445137174633122,0.0012598727244191033
+"peor rend. 6 m y negativo, compra 1, sin señal → núcleo",reversal,core,1,0.10485526843155257,0.001663769409640456
+"peor rend. 12 m y negativo, compra 1, sin señal → núcleo",reversal,core,1,0.10468636943259665,0.0014948704106845373
+"peor rend. 3 m, compra 1",reversal,cash,1,0.10449301167383226,0.0013015126519201475
+"peor rend. 6 m, compra 1",reversal,cash,1,0.10486693602815851,0.0016754370062463941
+"peor rend. 12 m, compra 1",reversal,cash,1,0.10466322608556318,0.0014717270636510627
+"caída desde máx. 12 m ≥ 10 %, compra 3, sin señal → liquidez",drawdown,cash,3,0.10311457858682713,-7.692043508499002e-05
+"caída desde máx. 12 m ≥ 15 %, compra 3, sin señal → liquidez",drawdown,cash,3,0.10508532867177678,0.0018938296498646617
+"caída desde máx. 12 m ≥ 20 %, compra 3, sin señal → liquidez",drawdown,cash,3,0.10216587872830932,-0.0010256202936027997
+"caída desde máx. 12 m ≥ 25 %, compra 3, sin señal → liquidez",drawdown,cash,3,0.10239703553352696,-0.0007944634883851609
+"caída desde máx. 12 m ≥ 30 %, compra 3, sin señal → liquidez",drawdown,cash,3,0.10321983459556926,2.8335573657140012e-05
+"bajo media 200 d ≥ 0 %, compra 3, sin señal → liquidez",ma200,cash,3,0.10376516743126472,0.0005736684093526068
+"bajo media 200 d ≥ 5 %, compra 3, sin señal → liquidez",ma200,cash,3,0.10483829165665849,0.0016467926347463746
+"bajo media 200 d ≥ 10 %, compra 3, sin señal → liquidez",ma200,cash,3,0.10694949142952749,0.0037579924076153737
+"peor rend. 3 m y negativo, compra 3, sin señal → liquidez",reversal,cash,3,0.10278795917311438,-0.00040353984879773486
+"peor rend. 6 m y negativo, compra 3, sin señal → liquidez",reversal,cash,3,0.10328809794715486,9.659892524274682e-05
+"peor rend. 12 m y negativo, compra 3, sin señal → liquidez",reversal,cash,3,0.10431874494680622,0.0011272459248941047
+"caída desde máx. 12 m ≥ 10 %, compra 3, sin señal → núcleo",drawdown,core,3,0.10278496845287503,-0.0004065305690370835
+"caída desde máx. 12 m ≥ 15 %, compra 3, sin señal → núcleo",drawdown,core,3,0.10276313292252874,-0.000428366099383376
+"caída desde máx. 12 m ≥ 20 %, compra 3, sin señal → núcleo",drawdown,core,3,0.10287410758249452,-0.00031739143941759973
+"caída desde máx. 12 m ≥ 25 %, compra 3, sin señal → núcleo",drawdown,core,3,0.10307153687511388,-0.00011996214679824146
+"caída desde máx. 12 m ≥ 30 %, compra 3, sin señal → núcleo",drawdown,core,3,0.10318336499579947,-8.134026112646686e-06
+"bajo media 200 d ≥ 0 %, compra 3, sin señal → núcleo",ma200,core,3,0.10335262518632803,0.000161126164415909
+"bajo media 200 d ≥ 5 %, compra 3, sin señal → núcleo",ma200,core,3,0.10338819836323442,0.00019669934132229838
+"bajo media 200 d ≥ 10 %, compra 3, sin señal → núcleo",ma200,core,3,0.1033983898627013,0.0002068908407891895
+"peor rend. 3 m y negativo, compra 3, sin señal → núcleo",reversal,core,3,0.102716961726985,-0.0004745372949271215
+"peor rend. 6 m y negativo, compra 3, sin señal → núcleo",reversal,core,3,0.10320084502291654,9.346001004426063e-06
+"peor rend. 12 m y negativo, compra 3, sin señal → núcleo",reversal,core,3,0.10316746776317519,-2.4031258736928462e-05
+"peor rend. 3 m, compra 3",reversal,cash,3,0.10223573946487353,-0.0009557595570385824
+"peor rend. 6 m, compra 3",reversal,cash,3,0.10241650400010978,-0.0007749950218023383
+"peor rend. 12 m, compra 3",reversal,cash,3,0.10267643004499367,-0.0005150689769184424

@@ -28,7 +28,7 @@
   },
   "comprobaciones": {
     "exceso_xirr": {
-      "valor": 0.00018782933582543737,
+      "valor": 0.00018824288326151073,
       "cumple": false
     },
     "tasa_victorias_3a": {
@@ -36,7 +36,7 @@
       "cumple": false
     },
     "caida_peor_en": {
-      "valor": 0.01700208927139002,
+      "valor": 0.017002088895628598,
       "cumple": true
     },
     "percentil_frente_azar": {
@@ -52,5 +52,5 @@
     "top_k": 1,
     "fallback": "cash"
   },
-  "regla_vigente_texto": "bajo MA200≥10%, top1, sin señal→liquidez"
+  "regla_vigente_texto": "bajo media 200 d ≥ 10 %, compra 1, sin señal → liquidez"
 }

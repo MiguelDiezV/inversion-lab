@@ -34,12 +34,15 @@ class Rule:
 
     def label(self) -> str:
         if self.family == "drawdown":
-            core = f"caída≥{self.threshold:.0%}"
+            core = f"caída desde máx. 12 m ≥ {self.threshold * 100:.0f} %"
         elif self.family == "ma200":
-            core = f"bajo MA200≥{self.threshold:.0%}"
+            core = f"bajo media 200 d ≥ {self.threshold * 100:.0f} %"
         else:
-            core = f"peor {self.months}m" + (" y <0" if self.require_negative else "")
-        return f"{core}, top{self.top_k}, sin señal→{'liquidez' if self.fallback == 'cash' else 'núcleo'}"
+            core = f"peor rend. {self.months} m" + (" y negativo" if self.require_negative else "")
+        dest = "liquidez" if self.fallback == "cash" else "núcleo"
+        if self.family == "reversal" and not self.require_negative:
+            return f"{core}, compra {self.top_k}"
+        return f"{core}, compra {self.top_k}, sin señal → {dest}"
 
 
 @dataclass

@@ -28,7 +28,7 @@
   },
   "comprobaciones": {
     "exceso_xirr": {
-      "valor": -0.009954156805844272,
+      "valor": -0.009928177462644572,
       "cumple": false
     },
     "tasa_victorias_3a": {
@@ -36,7 +36,7 @@
       "cumple": false
     },
     "caida_peor_en": {
-      "valor": -0.05467543315426082,
+      "valor": -0.05467541934832387,
       "cumple": true
     },
     "percentil_frente_azar": {
@@ -52,5 +52,5 @@
     "top_k": 1,
     "fallback": "core"
   },
-  "regla_vigente_texto": "caída≥30%, top1, sin señal→núcleo"
+  "regla_vigente_texto": "caída desde máx. 12 m ≥ 30 %, compra 1, sin señal → núcleo"
 }

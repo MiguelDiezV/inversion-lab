@@ -150,3 +150,17 @@ divisa:
 datos:
   historico_desde: "1998-01-01"
   dias_min_historial_satelite: 252   # un candidato no es elegible hasta tener 1 año de datos
+
+informe_mensual:
+  # Avisos del informe mensual.
+  desviacion_aviso: 0.05          # avisar si un peso del núcleo se aleja más de 5 pp de su objetivo
+  comision_aviso: 0.02            # avisar si la comisión de una compra supera el 2 % del importe
+  caida_fuerte_12m: -0.30         # "barato porque se hunde": rendimiento 12 meses peor que −30 %
+  tendencia_bajista_3m: -0.10     # ...o sigue cayendo más de un 10 % en 3 meses
+  concentracion_max: 0.60         # avisar si un solo activo supera el 60 % de la cartera
+  # Peso aproximado de EE. UU. dentro de cada activo (para estimar la exposición al dólar).
+  # MSCI World ~70 % EE. UU. (ficha MSCI 2025-2026, aproximado); Bitcoin cotiza en USD.
+  peso_usd_aprox: {world: 0.70, em: 0.0, btc: 1.0, sp500: 1.0, small_us: 1.0, value_us: 1.0,
+                   dividendos: 1.0, tecnologia: 1.0, salud: 1.0, financiero: 1.0, consumo_basico: 1.0,
+                   energia: 1.0, industrial: 1.0, inmobiliario: 0.6, calidad: 0.7, minvol: 0.6,
+                   europa: 0.0, japon: 0.0, pacifico: 0.0}

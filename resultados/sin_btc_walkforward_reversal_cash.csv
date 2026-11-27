@@ -1,14 +1,14 @@
 año,regla,xirr_entreno,exceso_entreno
-2014,"peor 6m y <0, top1, sin señal→liquidez",0.07341272316085057,0.0007241963503119841
-2015,"peor 12m y <0, top1, sin señal→liquidez",0.08991384943869411,0.003112218199676678
-2016,"peor 12m y <0, top1, sin señal→liquidez",0.08990524525627654,0.003982445225544876
-2017,"peor 12m y <0, top1, sin señal→liquidez",0.09354599853473475,0.003815087573621062
-2018,"peor 12m y <0, top1, sin señal→liquidez",0.0944173935620581,0.002478979023665409
-2019,"peor 12m y <0, top1, sin señal→liquidez",0.07722254031653739,0.002953842711001617
-2020,"peor 12m y <0, top1, sin señal→liquidez",0.09725822560046997,0.0028123854747338917
-2021,"peor 12m y <0, top1, sin señal→liquidez",0.09266790920521067,0.0016111417521510046
-2022,"peor 12m y <0, top1, sin señal→liquidez",0.10929324838925296,0.0028696972184105163
-2023,"peor 12m y <0, top1, sin señal→liquidez",0.08915172553603372,0.004372458248369973
-2024,"peor 12m y <0, top1, sin señal→liquidez",0.0949701166124,0.003392618105137718
-2025,"peor 12m y <0, top1, sin señal→liquidez",0.10467326673673402,0.002625059382257461
-2026,"peor 12m y <0, top1, sin señal→liquidez",0.10286603068826,0.001817062970784239
+2014,"peor rend. 6 m y negativo, compra 1, sin señal → liquidez",0.07341269440085621,0.000724194836617148
+2015,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.08991378899056401,0.003112221472169968
+2016,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.08990525446204994,0.003982443894830573
+2017,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.09354597214626387,0.0038150855197744554
+2018,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.09441745705636531,0.002478974706464715
+2019,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.07722252030757616,0.0029538408729568033
+2020,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.09725819602808902,0.0028123872798550137
+2021,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.09266788152654294,0.001611142880567032
+2022,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.10929324315008208,0.0028696923882308017
+2023,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.0891517600555262,0.004372458669077525
+2024,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.09497012294222489,0.0033926209873581525
+2025,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.10467328309493835,0.0026250597468120973
+2026,"peor rend. 12 m y negativo, compra 1, sin señal → liquidez",0.10286604596782405,0.001817063169158445
