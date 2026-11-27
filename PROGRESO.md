@@ -1,0 +1,14 @@
+# Progreso
+
+Parámetros: APORTACION = 100 €/mes, PORCENTAJE_NUCLEO = 85 % (satélite 15 %).
+Modo: sesión nocturna autónoma (ver instrucciones en el chat: 4 fases seguidas, decisiones en DECISIONES.md).
+
+| Fase | Estado |
+|---|---|
+| 1. Datos | ✅ completada |
+| 2. Backtest | ⏳ pendiente |
+| 3. Informe del backtest | ⏳ pendiente |
+| 4. Informe mensual | ⏳ pendiente |
+| 5. Mejoras de solidez | ⏳ pendiente |
+
+Para retomar: «Lee PROGRESO.md y continúa con la siguiente fase».

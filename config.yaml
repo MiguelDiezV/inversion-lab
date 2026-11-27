@@ -1,0 +1,152 @@
+# Configuración del laboratorio de inversión.
+# Todas las cifras de los informes salen del código a partir de este fichero.
+
+simulacion:
+  aportacion_mensual: 100        # euros al mes
+  porcentaje_nucleo: 0.85        # estrategia B: parte de la aportación que va al núcleo
+  inicio: "2004-01-01"           # primera aportación (limitado por MSCI EM y EUR/USD)
+  inicio_fuera_de_muestra: "2014-01-01"  # inicio del periodo de prueba (walk-forward)
+  liquidez_rentabilidad_anual: 0.0       # la liquidez acumulada del satélite no rinde (prudente)
+
+nucleo:
+  # Pesos del núcleo 80/20; Bitcoin toma su peso del total del núcleo desde que hay datos.
+  pesos: {world: 0.80, em: 0.20}
+  peso_btc: 0.05                 # 5 % del núcleo (decisión: "pequeña exposición")
+  inicio_btc: "2014-10-01"       # primer mes completo con datos de BTC-USD en Yahoo
+
+comisiones:
+  # MyInvestor (consultado nov-2026): fondos indexados sin comisión de compra;
+  # ETF/ETP 0,12 % por operación, mínimo 1 €, máximo 25 €.
+  fondo: {pct: 0.0, minimo: 0.0, maximo: 0.0}
+  etf: {pct: 0.0012, minimo: 1.0, maximo: 25.0}
+
+fiscalidad:
+  # Escala del ahorro (IRPF) desde 2025. Tramos: [límite superior, tipo].
+  tramos_ahorro: [[6000, 0.19], [50000, 0.21], [200000, 0.23], [300000, 0.27], [.inf, 0.30]]
+
+# Universo. `proxy` es el ticker de Yahoo con histórico largo (en USD salvo que se indique);
+# `ucits` es el producto real equivalente que se compraría desde España.
+activos:
+  world:
+    nombre: MSCI World
+    rol: nucleo
+    vehiculo: fondo
+    proxy: URTH
+    proxy_sintetico: {componentes: {SPY: 0.55, EFA: 0.45}, empalme_desde: "2017-01-02", nota: "URTH tiene precios poco fiables en 2012-2016; antes de 2017 se usa 55 % SPY + 45 % EFA rebalanceado a diario"}
+    ucits: "Fondo indexado MSCI World (p. ej. Fidelity MSCI World Index, Vanguard Global Stock Index)"
+  em:
+    nombre: MSCI Emerging Markets
+    rol: nucleo
+    vehiculo: fondo
+    proxy: EEM
+    ucits: "Fondo indexado MSCI Emerging Markets (p. ej. Vanguard Emerging Markets Stock Index)"
+  btc:
+    nombre: Bitcoin
+    rol: nucleo
+    vehiculo: etf
+    proxy: BTC-USD
+    ucits: "21Shares Bitcoin Core ETP"
+  sp500:
+    nombre: EE. UU. S&P 500
+    rol: satelite
+    vehiculo: etf
+    proxy: SPY
+    ucits: "iShares Core S&P 500 UCITS ETF (Acc)"
+  europa:
+    nombre: Europa
+    rol: satelite
+    vehiculo: etf
+    proxy: IEV
+    ucits: "iShares Core MSCI Europe UCITS ETF (Acc)"
+  japon:
+    nombre: Japón
+    rol: satelite
+    vehiculo: etf
+    proxy: EWJ
+    ucits: "iShares Core MSCI Japan IMI UCITS ETF"
+  pacifico:
+    nombre: Pacífico ex-Japón
+    rol: satelite
+    vehiculo: etf
+    proxy: EPP
+    ucits: "iShares MSCI Pacific ex-Japan UCITS ETF"
+  small_us:
+    nombre: Small caps EE. UU.
+    rol: satelite
+    vehiculo: etf
+    proxy: IWM
+    ucits: "SPDR Russell 2000 US Small Cap UCITS ETF"
+  value_us:
+    nombre: Value EE. UU.
+    rol: satelite
+    vehiculo: etf
+    proxy: IWD
+    ucits: "iShares Edge MSCI USA Value Factor UCITS ETF"
+  calidad:
+    nombre: Factor calidad
+    rol: satelite
+    vehiculo: etf
+    proxy: QUAL
+    ucits: "iShares Edge MSCI World Quality Factor UCITS ETF"
+  minvol:
+    nombre: Mínima volatilidad
+    rol: satelite
+    vehiculo: etf
+    proxy: USMV
+    ucits: "iShares Edge MSCI World Minimum Volatility UCITS ETF"
+  dividendos:
+    nombre: Dividendos EE. UU.
+    rol: satelite
+    vehiculo: etf
+    proxy: DVY
+    ucits: "SPDR S&P US Dividend Aristocrats UCITS ETF"
+  tecnologia:
+    nombre: Tecnología
+    rol: satelite
+    vehiculo: etf
+    proxy: XLK
+    ucits: "SPDR S&P US Technology Select Sector UCITS ETF"
+  salud:
+    nombre: Salud
+    rol: satelite
+    vehiculo: etf
+    proxy: XLV
+    ucits: "SPDR S&P US Health Care Select Sector UCITS ETF"
+  financiero:
+    nombre: Financiero
+    rol: satelite
+    vehiculo: etf
+    proxy: XLF
+    ucits: "SPDR S&P US Financials Select Sector UCITS ETF"
+  consumo_basico:
+    nombre: Consumo básico
+    rol: satelite
+    vehiculo: etf
+    proxy: XLP
+    ucits: "SPDR S&P US Consumer Staples Select Sector UCITS ETF"
+  energia:
+    nombre: Energía
+    rol: satelite
+    vehiculo: etf
+    proxy: XLE
+    ucits: "SPDR S&P US Energy Select Sector UCITS ETF"
+  industrial:
+    nombre: Industrial
+    rol: satelite
+    vehiculo: etf
+    proxy: XLI
+    ucits: "SPDR S&P US Industrials Select Sector UCITS ETF"
+  inmobiliario:
+    nombre: Inmobiliario (REIT)
+    rol: satelite
+    vehiculo: etf
+    proxy: VNQ
+    ucits: "iShares Developed Markets Property Yield UCITS ETF"
+
+divisa:
+  proxy_yahoo: "EURUSD=X"        # USD por 1 EUR
+  fred_alternativa: DEXUSEU      # FRED, USD por 1 EUR, desde 1999
+
+datos:
+  historico_desde: "1998-01-01"
+  dias_min_historial_satelite: 252   # un candidato no es elegible hasta tener 1 año de datos

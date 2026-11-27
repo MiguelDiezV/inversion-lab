@@ -1,0 +1,38 @@
+# Datos
+
+## Fuentes
+| dato | fuente principal | alternativa | notas |
+|---|---|---|---|
+| Precios de ETFs y Bitcoin | Yahoo Finance vía `yfinance` (cierre ajustado: incluye dividendos y splits) | Stooq (CSV diario) | En nov-2026 Stooq responde con un reto JavaScript anti-bots y no sirve para descargas automáticas. El código lo intenta igualmente y, si falla, usa la caché de `data/raw/`. |
+| EUR/USD (USD por 1 EUR) | Yahoo `EURUSD=X` (desde dic-2003) | FRED `DEXUSEU` (desde 1999, sin clave) | Se combinan: Yahoo por defecto; FRED antes de 2003 y cuando Yahoo se desvía > 2 % de FRED (15 ticks erróneos de Yahoo corregidos). |
+
+Los ficheros brutos se guardan en `data/raw/<ticker>.csv` (columnas `date, close, source`) y se reutilizan
+salvo que se ejecute `python scripts/fase1_datos.py --refresh`. Los datos procesados (`data/processed/`)
+se regeneran siempre a partir de `data/raw/`.
+
+## Proceso
+1. Descarga ticker a ticker con reintentos (la descarga en paralelo de Yahoo da errores de DNS/limitación).
+2. Calendario de días laborables (lunes-viernes). Los festivos se rellenan con el último precio (máximo 5 días); nunca se rellena hacia atrás.
+3. Bitcoin cotiza todos los días: se usan solo sus cierres de días laborables (UTC).
+4. MSCI World: antes de 2017 se usa un proxy sintético 55 % SPY (S&P 500) + 45 % EFA (MSCI EAFE), rebalanceado a diario, empalmado con URTH desde 2017-01-02.
+5. Conversión a euros: `precio_EUR = precio_USD / EURUSD` del mismo día.
+6. Validación (`data/validacion.md`): orden y duplicados de fechas, fines de semana, huecos, precios no positivos, saltos diarios > 15 % (30 % Bitcoin, 5 % divisa) y precios repetidos.
+
+## Proxies
+La tabla completa (activo, proxy, fecha de inicio y producto UCITS equivalente) está en `data/validacion.md`, generada por el código.
+
+| activo | proxy | datos en EUR desde |
+|---|---|---|
+| MSCI World (núcleo) | 55 % SPY + 45 % EFA → URTH (2017) | 2001-08 |
+| MSCI Emerging Markets (núcleo) | EEM | 2003-04 |
+| Bitcoin (núcleo) | BTC-USD | 2014-09 |
+| 16 candidatos del satélite | ETFs de EE. UU. veteranos (SPY, IEV, EWJ, EPP, IWM, IWD, QUAL, USMV, DVY, XLK, XLV, XLF, XLP, XLE, XLI, VNQ) | 1999–2013 según el ETF |
+
+## Limitaciones
+- **Proxies en USD de ETFs estadounidenses**, no los productos UCITS que se comprarían. Los ETFs de EE. UU. sufren una retención del 15 % sobre dividendos extranjeros distinta de la de un UCITS irlandés, y los costes (TER) difieren. Afecta igual a todas las estrategias, pero no a todos los activos por igual.
+- **MSCI World antes de 2017 es sintético**: pesos fijos 55/45, sin Canadá ni la deriva histórica del peso de EE. UU. Frente a URTH desde 2017: correlación mensual 0,994, tracking error 1,7 %/año, CAGR −0,4 %/año.
+- **URTH 2012-2016** tiene precios poco fiables (correlación mensual 0,95 con el sintético frente a 0,996 después): por eso no se usa.
+- **Bitcoin** de Yahoo desde sep-2014 (precio spot). Un ETP de Bitcoin comprable desde España no existe hasta ~2019-2020; antes es hipotético.
+- **Sesgo de supervivencia**: los 16 candidatos son ETFs que existen y son populares hoy. Un inversor en 2004 no habría sabido que QUAL o USMV iban a existir, ni que estos sectores/regiones seguirían siendo relevantes. Los ETFs cerrados o fusionados no aparecen. Esto favorece al satélite.
+- **Cierre ajustado de Yahoo**: Yahoo recalcula el histórico ajustado al pagarse dividendos, así que una descarga futura puede diferir ligeramente. Por eso los brutos se guardan en `data/raw/`.
+- Los saltos > 15 % detectados (oct-2008, mar-2009, mar-2020, ene-2001) corresponden a movimientos reales de mercado y se mantienen.

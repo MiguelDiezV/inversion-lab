@@ -1,0 +1,75 @@
+# Validación de datos
+
+Generado por `scripts/fase1_datos.py`. Precios en EUR, días laborables, festivos rellenados hacia delante (máx. 5 días).
+
+Tipo de cambio: {'fx_ticks_corregidos_con_fred': 15, 'fx_dias_solo_fred': 1265, 'fx_fuente': 'yahoo (corregido y completado con FRED)'}
+
+| serie | inicio | fin | observaciones | fechas_duplicadas | fines_de_semana | huecos | hueco_max_dias | precios_no_positivos | saltos | max_dias_precio_repetido |
+|---|---|---|---|---|---|---|---|---|---|---|
+| world | 2001-08-28 | 2026-11-27 | 6589 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| em | 2003-04-14 | 2026-11-27 | 6165 | 0 | 0 | 0 | 0 | 0 | 3 | 1 |
+| btc | 2014-09-17 | 2026-11-27 | 3183 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+| sp500 | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| europa | 2000-07-28 | 2026-11-27 | 6871 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| japon | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| pacifico | 2001-10-26 | 2026-11-27 | 6546 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| small_us | 2000-05-26 | 2026-11-27 | 6916 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| value_us | 2000-05-26 | 2026-11-27 | 6916 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| calidad | 2013-07-18 | 2026-11-27 | 3487 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| minvol | 2011-10-20 | 2026-11-27 | 3942 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| dividendos | 2003-11-07 | 2026-11-27 | 6016 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| tecnologia | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| salud | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| financiero | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 5 | 1 |
+| consumo_basico | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| energia | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 3 | 1 |
+| industrial | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| inmobiliario | 2004-09-29 | 2026-11-27 | 5783 | 0 | 0 | 0 | 0 | 0 | 5 | 1 |
+| eurusd | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+
+Saltos diarios por encima del umbral (15 % ETFs, 30 % Bitcoin, 5 % EUR/USD):
+
+- em: 2008-10-13 → +20.8%
+- em: 2008-10-15 → -15.1%
+- em: 2008-10-28 → +20.8%
+- btc: 2020-03-12 → -36.9%
+- tecnologia: 2001-01-03 → +16.0%
+- financiero: 2008-10-28 → +15.6%
+- financiero: 2008-12-01 → -16.0%
+- financiero: 2009-01-20 → -15.2%
+- financiero: 2009-03-23 → +16.1%
+- financiero: 2009-04-09 → +16.4%
+- energia: 2008-10-28 → +15.1%
+- energia: 2020-03-09 → -21.3%
+- energia: 2020-03-24 → +15.3%
+- inmobiliario: 2008-10-28 → +15.5%
+- inmobiliario: 2008-12-01 → -18.9%
+- inmobiliario: 2008-12-11 → -16.3%
+- inmobiliario: 2009-03-23 → +15.8%
+- inmobiliario: 2020-03-16 → -17.5%
+
+## Tabla de proxies
+
+| activo | rol | proxy (Yahoo) | fuente | datos desde | producto real (UCITS) |
+|---|---|---|---|---|---|
+| world | nucleo | URTH desde 2017-01-02 (antes: 55% SPY + 45% EFA) | yahoo | 2001-08-28 | Fondo indexado MSCI World (p. ej. Fidelity MSCI World Index, Vanguard Global Stock Index) |
+| em | nucleo | EEM | yahoo | 2003-04-14 | Fondo indexado MSCI Emerging Markets (p. ej. Vanguard Emerging Markets Stock Index) |
+| btc | nucleo | BTC-USD | yahoo | 2014-09-17 | 21Shares Bitcoin Core ETP |
+| sp500 | satelite | SPY | yahoo | 1999-01-04 | iShares Core S&P 500 UCITS ETF (Acc) |
+| europa | satelite | IEV | yahoo | 2000-07-28 | iShares Core MSCI Europe UCITS ETF (Acc) |
+| japon | satelite | EWJ | yahoo | 1999-01-04 | iShares Core MSCI Japan IMI UCITS ETF |
+| pacifico | satelite | EPP | yahoo | 2001-10-26 | iShares MSCI Pacific ex-Japan UCITS ETF |
+| small_us | satelite | IWM | yahoo | 2000-05-26 | SPDR Russell 2000 US Small Cap UCITS ETF |
+| value_us | satelite | IWD | yahoo | 2000-05-26 | iShares Edge MSCI USA Value Factor UCITS ETF |
+| calidad | satelite | QUAL | yahoo | 2013-07-18 | iShares Edge MSCI World Quality Factor UCITS ETF |
+| minvol | satelite | USMV | yahoo | 2011-10-20 | iShares Edge MSCI World Minimum Volatility UCITS ETF |
+| dividendos | satelite | DVY | yahoo | 2003-11-07 | SPDR S&P US Dividend Aristocrats UCITS ETF |
+| tecnologia | satelite | XLK | yahoo | 1999-01-04 | SPDR S&P US Technology Select Sector UCITS ETF |
+| salud | satelite | XLV | yahoo | 1999-01-04 | SPDR S&P US Health Care Select Sector UCITS ETF |
+| financiero | satelite | XLF | yahoo | 1999-01-04 | SPDR S&P US Financials Select Sector UCITS ETF |
+| consumo_basico | satelite | XLP | yahoo | 1999-01-04 | SPDR S&P US Consumer Staples Select Sector UCITS ETF |
+| energia | satelite | XLE | yahoo | 1999-01-04 | SPDR S&P US Energy Select Sector UCITS ETF |
+| industrial | satelite | XLI | yahoo | 1999-01-04 | SPDR S&P US Industrials Select Sector UCITS ETF |
+| inmobiliario | satelite | VNQ | yahoo | 2004-09-29 | iShares Developed Markets Property Yield UCITS ETF |
+
+Proxy sintético de `world` frente al real (solapamiento, rendimientos mensuales): correlación 0.994, tracking error 1.67%/año, diferencia de CAGR -0.41%/año.

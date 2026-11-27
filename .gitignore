@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+# Cartera real del usuario: nunca al repositorio
+cartera.yaml
+# Datos procesados: se regeneran con scripts/fase1_datos.py
+data/processed/
+.vscode/

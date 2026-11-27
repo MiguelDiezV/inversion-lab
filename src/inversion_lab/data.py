@@ -1,0 +1,307 @@
+"""Descarga, caché y preparación de precios en euros.
+
+Fuente principal: Yahoo Finance (yfinance). Alternativas: Stooq para precios y
+FRED (DEXUSEU) para el tipo de cambio EUR/USD.
+"""
+from __future__ import annotations
+
+import io
+import json
+import logging
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import requests
+
+from .config import ROOT
+
+log = logging.getLogger(__name__)
+
+RAW_DIR = ROOT / "data" / "raw"
+PROCESSED_DIR = ROOT / "data" / "processed"
+
+
+# ---------------------------------------------------------------------------
+# Descarga
+# ---------------------------------------------------------------------------
+def _safe_name(ticker: str) -> str:
+    return ticker.replace("=", "_").replace("^", "_").replace("/", "_")
+
+
+def fetch_yahoo(ticker: str, start: str, retries: int = 4) -> pd.Series:
+    """Cierre ajustado (dividendos incluidos) desde Yahoo, con reintentos."""
+    import yfinance as yf
+
+    last_err: Exception | None = None
+    for attempt in range(retries):
+        try:
+            hist = yf.Ticker(ticker).history(start=start, auto_adjust=True, actions=False)
+            if hist is None or hist.empty:
+                raise ValueError(f"Yahoo no devolvió datos para {ticker}")
+            s = hist["Close"].copy()
+            s.index = pd.to_datetime(s.index).tz_localize(None).normalize()
+            s = s[~s.index.duplicated(keep="last")].sort_index()
+            s.name = ticker
+            return s.astype(float)
+        except Exception as err:  # noqa: BLE001 - reintentamos cualquier fallo de red
+            last_err = err
+            time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"Fallo descargando {ticker} de Yahoo: {last_err}")
+
+
+def fetch_stooq(ticker: str) -> pd.Series:
+    """Alternativa: CSV diario de Stooq (sufijo .us para ETFs de EE. UU.)."""
+    symbol = ticker.lower()
+    if "-" not in symbol and "=" not in symbol:
+        symbol += ".us"
+    url = f"https://stooq.com/q/d/l/?s={symbol}&i=d"
+    resp = requests.get(url, timeout=30)
+    resp.raise_for_status()
+    if not resp.text.startswith("Date"):
+        raise RuntimeError("Stooq no devolvió un CSV (posible bloqueo anti-bots)")
+    df = pd.read_csv(io.StringIO(resp.text), parse_dates=["Date"])
+    s = df.set_index("Date")["Close"].astype(float).sort_index()
+    s.name = ticker
+    return s
+
+
+def fetch_fred(series_id: str) -> pd.Series:
+    """Serie diaria de FRED (sin clave de API)."""
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+    resp = requests.get(url, timeout=60)
+    resp.raise_for_status()
+    df = pd.read_csv(io.StringIO(resp.text))
+    df.columns = ["date", "value"]
+    df["date"] = pd.to_datetime(df["date"])
+    df["value"] = pd.to_numeric(df["value"], errors="coerce")
+    s = df.dropna().set_index("date")["value"].sort_index()
+    s.name = series_id
+    return s
+
+
+def get_series(ticker: str, start: str, refresh: bool = False, raw_dir: Path = RAW_DIR) -> tuple[pd.Series, str]:
+    """Devuelve (serie, fuente). Usa la caché de `data/raw/` salvo `refresh=True`.
+
+    Si la descarga falla y hay caché, se usa la caché (y se avisa).
+    """
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    path = raw_dir / f"{_safe_name(ticker)}.csv"
+    cached = None
+    if path.exists():
+        df = pd.read_csv(path, parse_dates=["date"])
+        cached = (df.set_index("date")["close"].rename(ticker), str(df["source"].iloc[0]))
+        if not refresh:
+            return cached
+
+    errors = []
+    for source, fn in (("yahoo", lambda: fetch_yahoo(ticker, start)), ("stooq", lambda: fetch_stooq(ticker))):
+        try:
+            s = fn()
+            s = s[s.index >= pd.Timestamp(start)]
+            out = pd.DataFrame({"date": s.index, "close": s.values, "source": source})
+            out.to_csv(path, index=False)
+            return s, source
+        except Exception as err:  # noqa: BLE001
+            errors.append(f"{source}: {err}")
+            log.warning("Fallo %s con %s: %s", ticker, source, err)
+    if cached is not None:
+        log.warning("Usando caché para %s (descarga falló: %s)", ticker, errors)
+        return cached
+    raise RuntimeError(f"No se pudo obtener {ticker}: {errors}")
+
+
+def get_fx(cfg: dict, refresh: bool = False, raw_dir: Path = RAW_DIR) -> tuple[pd.Series, dict]:
+    """Tipo EUR/USD (USD por 1 EUR). Yahoo como principal; FRED rellena y corrige.
+
+    Yahoo tiene algunos ticks erróneos en EURUSD=X: si en una fecha difiere más de
+    un 2 % de FRED, se usa FRED. Antes del inicio de Yahoo (dic-2003) se usa FRED.
+    """
+    start = cfg["datos"]["historico_desde"]
+    info: dict = {}
+    fred_path = raw_dir / "FRED_DEXUSEU.csv"
+    fred = None
+    if fred_path.exists() and not refresh:
+        fred = pd.read_csv(fred_path, parse_dates=["date"]).set_index("date")["close"]
+    else:
+        try:
+            fred = fetch_fred(cfg["divisa"]["fred_alternativa"])
+            pd.DataFrame({"date": fred.index, "close": fred.values, "source": "fred"}).to_csv(fred_path, index=False)
+        except Exception as err:  # noqa: BLE001
+            log.warning("FRED no disponible: %s", err)
+            if fred_path.exists():
+                fred = pd.read_csv(fred_path, parse_dates=["date"]).set_index("date")["close"]
+    try:
+        yahoo, _ = get_series(cfg["divisa"]["proxy_yahoo"], start, refresh, raw_dir)
+    except Exception as err:  # noqa: BLE001
+        log.warning("Yahoo FX no disponible: %s", err)
+        yahoo = None
+    if yahoo is None and fred is None:
+        raise RuntimeError("No hay ninguna fuente de EUR/USD disponible")
+    fx = combine_fx(yahoo, fred, info)
+    return fx[fx.index >= pd.Timestamp(start)], info
+
+
+def combine_fx(yahoo: pd.Series | None, fred: pd.Series | None, info: dict, tol: float = 0.02) -> pd.Series:
+    """Combina Yahoo y FRED: Yahoo por defecto; FRED donde Yahoo falta o se desvía > tol."""
+    if yahoo is None:
+        info["fx_fuente"] = "fred"
+        return fred.astype(float)
+    if fred is None:
+        info["fx_fuente"] = "yahoo"
+        return yahoo.astype(float)
+    idx = yahoo.index.union(fred.index)
+    y = yahoo.reindex(idx)
+    f = fred.reindex(idx)
+    bad = (y - f).abs() / f > tol
+    info["fx_ticks_corregidos_con_fred"] = int(bad.sum())
+    info["fx_dias_solo_fred"] = int((y.isna() & f.notna()).sum())
+    info["fx_fuente"] = "yahoo (corregido y completado con FRED)"
+    out = y.where(~bad & y.notna(), f)
+    return out.dropna().astype(float)
+
+
+# ---------------------------------------------------------------------------
+# Transformaciones
+# ---------------------------------------------------------------------------
+def business_calendar(start: str, end: pd.Timestamp) -> pd.DatetimeIndex:
+    """Días laborables (lunes a viernes) entre dos fechas."""
+    return pd.bdate_range(start=start, end=end)
+
+
+def align(series: pd.Series, calendar: pd.DatetimeIndex, max_ffill: int = 5) -> pd.Series:
+    """Reindexa al calendario rellenando hacia delante festivos (máx. `max_ffill` días).
+
+    Nunca rellena hacia atrás: antes del primer dato la serie queda vacía (NaN).
+    """
+    s = series.sort_index()
+    s = s[~s.index.duplicated(keep="last")]
+    out = s.reindex(calendar.union(s.index)).ffill(limit=max_ffill).reindex(calendar)
+    out[out.index < s.first_valid_index()] = np.nan
+    return out
+
+
+def synthetic_blend(components: dict[str, pd.Series], weights: dict[str, float]) -> pd.Series:
+    """Índice de una cartera rebalanceada a diario con los pesos dados (base 1)."""
+    rets = pd.DataFrame({k: components[k].pct_change(fill_method=None) for k in weights}).dropna()
+    w = pd.Series(weights)
+    w = w / w.sum()
+    blend = (rets * w).sum(axis=1)
+    return (1 + blend).cumprod()
+
+
+def splice(early: pd.Series, late: pd.Series) -> pd.Series:
+    """Empalma dos series de precios: `early` hasta el inicio de `late`, reescalada para casar."""
+    late = late.dropna()
+    t0 = late.index[0]
+    early = early.dropna()
+    early = early[early.index <= t0]
+    if early.empty:
+        return late
+    scale = late.iloc[0] / early.iloc[-1]
+    return pd.concat([early[early.index < t0] * scale, late])
+
+
+def to_eur(prices_usd: pd.DataFrame | pd.Series, eurusd: pd.Series) -> pd.DataFrame | pd.Series:
+    """Convierte precios en USD a EUR: EUR = USD / (USD por EUR)."""
+    fx = eurusd.reindex(prices_usd.index)
+    if isinstance(prices_usd, pd.DataFrame):
+        return prices_usd.div(fx, axis=0)
+    return prices_usd / fx
+
+
+def tracking_stats(a: pd.Series, b: pd.Series, periods_per_year: int = 252) -> dict:
+    """Diferencias anualizadas entre dos índices (para validar proxies)."""
+    ra = a.pct_change(fill_method=None)
+    rb = b.pct_change(fill_method=None)
+    df = pd.concat([ra, rb], axis=1).dropna()
+    diff = df.iloc[:, 0] - df.iloc[:, 1]
+    years = len(df) / periods_per_year
+    cagr_a = (1 + df.iloc[:, 0]).prod() ** (1 / years) - 1
+    cagr_b = (1 + df.iloc[:, 1]).prod() ** (1 / years) - 1
+    return {
+        "correlacion": float(df.corr().iloc[0, 1]),
+        "tracking_error_anual": float(diff.std() * np.sqrt(periods_per_year)),
+        "diferencia_cagr": float(cagr_a - cagr_b),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Construcción del conjunto de datos
+# ---------------------------------------------------------------------------
+def build_dataset(cfg: dict, refresh: bool = False, raw_dir: Path = RAW_DIR,
+                  out_dir: Path = PROCESSED_DIR) -> tuple[pd.DataFrame, dict]:
+    """Descarga todo, construye proxies, convierte a EUR y guarda en `data/processed/`.
+
+    Devuelve (precios_eur, metadatos).
+    """
+    start = cfg["datos"]["historico_desde"]
+    meta: dict = {"activos": {}, "errores": []}
+
+    tickers = set()
+    for spec in cfg["activos"].values():
+        tickers.add(spec["proxy"])
+        if "proxy_sintetico" in spec:
+            tickers.update(spec["proxy_sintetico"]["componentes"])
+
+    raw: dict[str, pd.Series] = {}
+    sources: dict[str, str] = {}
+    for t in sorted(tickers):
+        try:
+            raw[t], sources[t] = get_series(t, start, refresh, raw_dir)
+        except Exception as err:  # noqa: BLE001
+            meta["errores"].append(str(err))
+            log.error("%s", err)
+
+    fx, fx_info = get_fx(cfg, refresh, raw_dir)
+    meta["fx"] = fx_info
+
+    end = max(s.index.max() for s in raw.values())
+    cal = business_calendar(start, end)
+    fx_al = align(fx, cal)
+    aligned = {t: align(s, cal) for t, s in raw.items()}
+
+    usd = {}
+    for asset_id, spec in cfg["activos"].items():
+        t = spec["proxy"]
+        if t not in aligned:
+            continue
+        series = aligned[t]
+        info = {"proxy": t, "fuente": sources.get(t), "inicio_proxy": series.first_valid_index()}
+        syn = spec.get("proxy_sintetico")
+        if syn and all(c in aligned for c in syn["componentes"]):
+            blend = synthetic_blend({c: aligned[c] for c in syn["componentes"]}, syn["componentes"])
+            real = series
+            if syn.get("empalme_desde"):
+                real = series[series.index >= pd.Timestamp(syn["empalme_desde"])]
+            series = splice(blend, real)
+            info["sintetico"] = syn["componentes"]
+            info["empalme_desde"] = real.first_valid_index()
+            # Calidad del proxy sintético frente al real (solo diagnóstico, rendimientos mensuales).
+            overlap_start = real.first_valid_index()
+            bm = blend[blend.index >= overlap_start].resample("ME").last()
+            rm = real[real.index >= overlap_start].resample("ME").last()
+            info["tracking_sintetico_vs_real"] = tracking_stats(bm, rm, periods_per_year=12)
+        usd[asset_id] = series
+        info["inicio_datos"] = max(series.first_valid_index(), fx_al.first_valid_index())
+        meta["activos"][asset_id] = info
+
+    usd_df = pd.DataFrame(usd)
+    eur_df = to_eur(usd_df, fx_al)
+    # Fechas posteriores al último tipo de cambio conocido no se pueden convertir.
+    eur_df = eur_df.loc[: fx_al.last_valid_index()]
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    eur_df.to_csv(out_dir / "precios_eur.csv", index_label="date")
+    usd_df.to_csv(out_dir / "precios_usd.csv", index_label="date")
+    fx_al.rename("eurusd").to_csv(out_dir / "eurusd.csv", index_label="date")
+    with open(out_dir / "metadatos.json", "w", encoding="utf-8") as fh:
+        json.dump(meta, fh, indent=2, default=str, ensure_ascii=False)
+    return eur_df, meta
+
+
+def load_prices(path: Path | None = None) -> pd.DataFrame:
+    """Lee los precios procesados en euros."""
+    path = path or PROCESSED_DIR / "precios_eur.csv"
+    return pd.read_csv(path, parse_dates=["date"], index_col="date")
