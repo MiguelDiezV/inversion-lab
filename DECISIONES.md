@@ -43,3 +43,10 @@ Criterio general: la opción más prudente y que menos favorezca artificialmente
 | D24 | **Reparto sin vender**: la aportación va en proporción a lo que le falta a cada activo para su peso objetivo tras aportar. Objetivos del núcleo: 76 % World / 19 % EM / 5 % BTC. | Vender tributa (ETP) o, en fondos, obliga a traspasos; con aportaciones se corrige poco a poco. |
 | D25 | **Umbrales de aviso** (en `config.yaml > informe_mensual`): desviación de peso > 5 pp, comisión > 2 % de la compra, activo > 60 % de la cartera, candidato con −30 % en 12 meses o −10 % en 3 meses. Exposición al dólar estimada con pesos aproximados de EE. UU. (MSCI World ~70 %). | Valores razonables y conservadores; el peso de EE. UU. es aproximado y está marcado así. |
 | D26 | **Al actualizar datos, el informe mensual sobrescribe `data/raw/`**. Los brutos se guardan con 6 decimales para que git no registre ruido de redondeo de Yahoo. Los resultados del backtest corresponden a los datos del commit en que se generaron. | Yahoo devuelve diferencias de ~10⁻⁶ en cada descarga; sin redondear, cada actualización reescribía 90.000 líneas. |
+
+## Mejoras de solidez (paso 5)
+| # | Decisión | Motivo |
+|---|---|---|
+| D27 | **Sensibilidad**: satélite 5/10/15/20 %; inicio del periodo de prueba 2010/2012/2014/2016/2018 (el entrenamiento siempre empieza en 2004); comisiones 0 / 0,12 % sin mínimo / 0,12 % mín. 1 € / 0,25 % mín. 3 €; liquidez al 2 %. Cada una con y sin Bitcoin (28 casos), control al azar con 50 simulaciones. | Lo pedido en 5a más la liquidez remunerada, que era una limitación señalada. |
+| D28 | **La conclusión se mantiene pero se matiza en el informe**: con inicios de prueba en 2016-2018, B supera el umbral de ventaja (hasta +0,56 pp sin Bitcoin), aunque gana en pocas ventanas y cae más. Lo he puesto junto al veredicto, no solo en la sección 9. | Instrucción explícita: si los nuevos análisis debilitan la conclusión, decirlo. |
+| D29 | En el gráfico de sensibilidad, "con/sin Bitcoin" va en negro/blanco y no en azul/naranja. | En el resto del informe azul = A y naranja = B; reutilizarlos con otro significado confundiría. |

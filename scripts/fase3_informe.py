@@ -10,6 +10,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import pandas as pd  # noqa: E402
+
 from inversion_lab import report as R  # noqa: E402
 from inversion_lab.config import ROOT, load_config  # noqa: E402
 from inversion_lab.experiment import VERDICT  # noqa: E402
@@ -29,6 +31,27 @@ CHECK_NAMES = {
     "percentil_frente_azar": ("% de selecciones al azar que B supera", lambda x: R.pct(x, 0),
                               f"≥ {R.pct(VERDICT['percentil_azar_min'], 0)}"),
 }
+
+
+def sensitivity_note() -> list[str]:
+    """Matiz del análisis de sensibilidad junto al veredicto (si se ha ejecutado scripts/sensibilidad.py)."""
+    path = RES / "sensibilidad.csv"
+    if not path.exists():
+        return []
+    df = pd.read_csv(path)
+    above = df[df["exceso_xirr"] >= VERDICT["exceso_xirr_min"]]
+    txt = (f"**Análisis de sensibilidad** (sección 9): en {len(df)} variantes (% de satélite, fecha de inicio, "
+           f"comisiones, liquidez remunerada; con y sin Bitcoin) el satélite cumple todos los criterios en "
+           f"{int(df['validado'].sum())}. ")
+    if len(above):
+        cases = "; ".join(f"{r['dimension']} {r['escenario']} {r['bitcoin']} Bitcoin {R.pts(r['exceso_xirr'])}"
+                          for _, r in above.iterrows())
+        txt += (f"**Matiz que debilita la conclusión**: supera el umbral de ventaja en {len(above)} ({cases}), "
+                "todos con periodos de prueba más cortos y recientes, donde pesa más la caída de 2020, y ganando en "
+                "pocas ventanas de 3 años. No basta para validarlo, pero el satélite no es claramente peor en todos los "
+                "periodos: con Bitcoin pierde sobre todo por llevar menos Bitcoin, y sin Bitcoin oscila alrededor "
+                "de cero.")
+    return [txt, ""]
 
 
 def build_markdown(cfg: dict, main_d: dict, nobtc: dict, extra_sections: list[str] | None = None) -> str:
@@ -53,6 +76,7 @@ def build_markdown(cfg: dict, main_d: dict, nobtc: dict, extra_sections: list[st
         f"**Veredicto con los criterios fijados antes de ver los resultados: "
         f"{'satélite VALIDADO' if v['satelite_validado'] else 'satélite NO validado'}.**",
         "",
+        *sensitivity_note(),
         "| criterio (exigido) | con Bitcoin | sin Bitcoin |",
         "|---|---|---|",
     ]
@@ -108,6 +132,15 @@ def build_markdown(cfg: dict, main_d: dict, nobtc: dict, extra_sections: list[st
         "![Valor de la cartera](figuras/valor.png)",
         "",
         "![Caídas](figuras/caidas.png)",
+        "",
+        f"Qué compró el satélite: con las reglas elegidas por el walk-forward, B no encontró ningún activo que "
+        f"cumpliera la regla en {int(main_d['oos'].loc[1, 'meses_sin_senal'])} de "
+        f"{len(main_d['flows']['B_oos'].dropna())} meses (con Bitcoin) y en "
+        f"{int(nobtc['oos'].loc[1, 'meses_sin_senal'])} de {len(nobtc['flows']['B_oos'].dropna())} (sin Bitcoin); "
+        "esos meses el dinero del satélite esperó en liquidez o fue al núcleo, según la regla vigente. Cuando compró, "
+        "fue en estos ETFs:",
+        "",
+        "![Activos comprados por el satélite](figuras/satelite_activos.png)",
         "",
         "## 3. ¿Es estable entre periodos?",
         "",
@@ -206,6 +239,10 @@ def main() -> None:
     R.fig_rolling(pair, FIG / "xirr_ventanas_3a.png", years=3)
     R.fig_rolling(pair, FIG / "xirr_ventanas_5a.png", years=5)
     R.fig_random(pair, FIG / "control_azar.png")
+    trades = {"Con Bitcoin (5 % del núcleo)": pd.read_csv(RES / "principal_operaciones.csv"),
+              "Sin Bitcoin (control)": pd.read_csv(RES / "sin_btc_operaciones.csv")}
+    names = {k: v["nombre"] for k, v in cfg["activos"].items()}
+    R.fig_satellite_assets(pair, trades, names, FIG / "satelite_activos.png")
 
     extra = []
     sens = INF / "_sensibilidad.md"

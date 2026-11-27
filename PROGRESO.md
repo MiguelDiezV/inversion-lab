@@ -9,6 +9,8 @@ Modo: sesión nocturna autónoma (ver instrucciones en el chat: 4 fases seguidas
 | 2. Backtest | ✅ completada (satélite NO validado fuera de muestra) |
 | 3. Informe del backtest | ✅ completada (informes/backtest.md) |
 | 4. Informe mensual | ✅ completada (recomienda solo el núcleo) |
-| 5. Mejoras de solidez | ⏳ pendiente |
+| 5a. Sensibilidad | ✅ completada (conclusión se mantiene, con matiz en 2016-2018) |
+| 5b. Tests y revisión | ✅ completada (77 tests) |
+| 5c. Gráficos e informe | ⏳ en curso |
 
 Para retomar: «Lee PROGRESO.md y continúa con la siguiente fase».

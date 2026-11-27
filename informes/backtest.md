@@ -4,13 +4,15 @@ Generado automáticamente por `scripts/fase3_informe.py` el 2026-11-27 con los d
 
 ## Conclusión
 
-1. **Fuera de muestra (2014-01 → 2026-11), B pierde frente a A por −0,99 pp de XIRR anual** (17,07 % frente a 18,06 %); sin Bitcoin, +0,02 pp: empate práctico.
+1. **Fuera de muestra (2014-01 → 2026-11), B pierde frente a A: −0,99 pp de XIRR anual** (17,07 % frente a 18,06 %); sin Bitcoin, +0,02 pp: empate práctico.
 2. Como sin Bitcoin la diferencia casi desaparece, la desventaja con Bitcoin se debe sobre todo a que el núcleo de B es el 85 % y lleva menos Bitcoin, no a que el satélite elija mal.
 3. Riesgo: con Bitcoin B cae menos (−43,1 % vs −48,6 %); sin Bitcoin cae más (−34,5 % vs −32,8 %). El Sharpe no mejora en ninguno de los dos casos.
 4. **No es estable**: B gana en 2 de 10 ventanas de 3 años con Bitcoin y en 2 de 10 sin él; incluso la mejor regla elegida a posteriori solo gana +0,13 pp al año en todo el periodo 2004-2026.
 5. **El satélite no se justifica**: aportar siempre al núcleo da lo mismo o más, con menos trabajo, menos comisiones y sin ETFs que no admiten traspaso.
 
 **Veredicto con los criterios fijados antes de ver los resultados: satélite NO validado.**
+
+**Análisis de sensibilidad** (sección 9): en 28 variantes (% de satélite, fecha de inicio, comisiones, liquidez remunerada; con y sin Bitcoin) el satélite cumple todos los criterios en 0. **Matiz que debilita la conclusión**: supera el umbral de ventaja en 3 (inicio del periodo de prueba 2016 sin Bitcoin +0,28 pp; inicio del periodo de prueba 2018 con Bitcoin +0,46 pp; inicio del periodo de prueba 2018 sin Bitcoin +0,56 pp), todos con periodos de prueba más cortos y recientes, donde pesa más la caída de 2020, y ganando en pocas ventanas de 3 años. No basta para validarlo, pero el satélite no es claramente peor en todos los periodos: con Bitcoin pierde sobre todo por llevar menos Bitcoin, y sin Bitcoin oscila alrededor de cero.
 
 | criterio (exigido) | con Bitcoin | sin Bitcoin |
 |---|---|---|
@@ -65,6 +67,10 @@ XIRR: rentabilidad anual del dinero aportado, teniendo en cuenta cuándo entra c
 ![Valor de la cartera](figuras/valor.png)
 
 ![Caídas](figuras/caidas.png)
+
+Qué compró el satélite: con las reglas elegidas por el walk-forward, B no encontró ningún activo que cumpliera la regla en 131 de 155 meses (con Bitcoin) y en 127 de 155 (sin Bitcoin); esos meses el dinero del satélite esperó en liquidez o fue al núcleo, según la regla vigente. Cuando compró, fue en estos ETFs:
+
+![Activos comprados por el satélite](figuras/satelite_activos.png)
 
 ## 3. ¿Es estable entre periodos?
 
@@ -181,5 +187,52 @@ Estas cifras usan datos que también sirvieron para elegir las reglas, así que 
 - **Comisiones de Bitcoin**: comprar 5 € al mes con mínimo de 1 € supone ~20 % de comisión. Afecta a A y B; en la práctica conviene comprar Bitcoin con menos frecuencia.
 - **Liquidez sin remunerar**: una cuenta remunerada mejoraría algo las variantes con liquidez.
 - **Periodo de prueba de 13 años** con un mercado mayormente alcista (salvo 2020 y 2022). Las reglas de "comprar caídas" lucen en crisis largas, y aquí hubo pocas: el único tramo bueno de B (2020-2022) lo confirma. No se puede descartar que en otra década B ganase.
+
+## 9. Análisis de sensibilidad
+
+Se repite el experimento completo (cuadrícula, walk-forward, ventanas y control al azar con 50 simulaciones) cambiando un supuesto cada vez. Generado por `scripts/sensibilidad.py`.
+
+- De 28 combinaciones (escenario × con/sin Bitcoin), B gana a A en **11**, supera el umbral de +0,25 pp en **3** y cumple todos los criterios en **0**.
+- Mejor caso para el satélite: inicio del periodo de prueba = 2018 (sin Bitcoin), +0,56 pp, ganando en el 17 % de las ventanas de 3 años.
+- Peor caso: comisiones ETF/ETP = 0,25 % con mínimo 3 € (broker caro) (con Bitcoin), −1,33 pp.
+- **Dónde se debilita la conclusión**: B supera el umbral de +0,25 pp en:
+  - inicio del periodo de prueba = 2016, sin Bitcoin: +0,28 pp; pero solo gana en el 12 % de las ventanas de 3 años, su máxima caída es +2,3 pp peor.
+  - inicio del periodo de prueba = 2018, con Bitcoin: +0,46 pp; pero solo gana en el 33 % de las ventanas de 3 años.
+  - inicio del periodo de prueba = 2018, sin Bitcoin: +0,56 pp; pero solo gana en el 17 % de las ventanas de 3 años, su máxima caída es +2,3 pp peor.
+  Es decir, la ventaja aparece con periodos de prueba más cortos y recientes, en los que pesa más la caída de 2020 (la ventana 2020-2022 es la única de 3 años en que B gana con claridad, ver sección 3); no se repite en el resto de ventanas.
+
+![Sensibilidad](figuras/sensibilidad.png)
+
+| supuesto | escenario | Bitcoin | XIRR A | XIRR B | B − A | B − A (regla fija) | ventanas 3 a ganadas | supera al azar | ¿validado? |
+|---|---|---|---:|---:|---:|---:|---:|---:|:---:|
+| % satélite | 5 % | con | 18,06 % | 17,72 % | −0,34 pp | −0,35 pp | 20 % | 70 % | no |
+| % satélite | 5 % | sin | 11,41 % | 11,39 % | −0,02 pp | −0,02 pp | 10 % | 68 % | no |
+| % satélite | 10 % | con | 18,06 % | 17,40 % | −0,66 pp | −0,68 pp | 20 % | 70 % | no |
+| % satélite | 10 % | sin | 11,41 % | 11,41 % | +0,00 pp | +0,00 pp | 10 % | 70 % | no |
+| % satélite | 15 % (base) | con | 18,06 % | 17,07 % | −0,99 pp | −1,02 pp | 20 % | 70 % | no |
+| % satélite | 15 % (base) | sin | 11,41 % | 11,43 % | +0,02 pp | +0,02 pp | 20 % | 70 % | no |
+| % satélite | 20 % | con | 18,06 % | 16,73 % | −1,33 pp | −1,37 pp | 20 % | 70 % | no |
+| % satélite | 20 % | sin | 11,41 % | 11,45 % | +0,04 pp | +0,04 pp | 20 % | 70 % | no |
+| inicio del periodo de prueba | 2010 | con | 14,59 % | 13,99 % | −0,60 pp | +0,03 pp | 14 % | 52 % | no |
+| inicio del periodo de prueba | 2010 | sin | 11,52 % | 11,40 % | −0,13 pp | +0,07 pp | 14 % | 52 % | no |
+| inicio del periodo de prueba | 2012 | con | 15,95 % | 15,10 % | −0,85 pp | −0,44 pp | 17 % | 42 % | no |
+| inicio del periodo de prueba | 2012 | sin | 11,50 % | 11,28 % | −0,22 pp | +0,39 pp | 17 % | 44 % | no |
+| inicio del periodo de prueba | 2014 (base) | con | 18,06 % | 17,07 % | −0,99 pp | −1,02 pp | 20 % | 70 % | no |
+| inicio del periodo de prueba | 2014 (base) | sin | 11,41 % | 11,43 % | +0,02 pp | +0,02 pp | 20 % | 70 % | no |
+| inicio del periodo de prueba | 2016 | con | 16,13 % | 15,65 % | −0,48 pp | −0,53 pp | 25 % | 90 % | no |
+| inicio del periodo de prueba | 2016 | sin | 11,76 % | 12,05 % | +0,28 pp | +0,28 pp | 12 % | 90 % | no |
+| inicio del periodo de prueba | 2018 | con | 12,96 % | 13,43 % | +0,46 pp | +0,36 pp | 33 % | 100 % | no |
+| inicio del periodo de prueba | 2018 | sin | 12,16 % | 12,72 % | +0,56 pp | +0,56 pp | 17 % | 96 % | no |
+| comisiones ETF/ETP | sin comisiones | con | 19,39 % | 18,52 % | −0,87 pp | −0,90 pp | 20 % | 74 % | no |
+| comisiones ETF/ETP | sin comisiones | sin | 11,41 % | 11,47 % | +0,05 pp | +0,05 pp | 20 % | 70 % | no |
+| comisiones ETF/ETP | 0,12 % sin mínimo (plan Premium) | con | 19,38 % | 18,51 % | −0,87 pp | −0,90 pp | 20 % | 74 % | no |
+| comisiones ETF/ETP | 0,12 % sin mínimo (plan Premium) | sin | 11,41 % | 11,46 % | +0,05 pp | +0,05 pp | 20 % | 70 % | no |
+| comisiones ETF/ETP | 0,12 % con mínimo 1 € (MyInvestor) (base) | con | 18,06 % | 17,07 % | −0,99 pp | −1,02 pp | 20 % | 70 % | no |
+| comisiones ETF/ETP | 0,12 % con mínimo 1 € (MyInvestor) (base) | sin | 11,41 % | 11,43 % | +0,02 pp | +0,02 pp | 20 % | 70 % | no |
+| comisiones ETF/ETP | 0,25 % con mínimo 3 € (broker caro) | con | 14,92 % | 13,58 % | −1,33 pp | −1,37 pp | 20 % | 70 % | no |
+| comisiones ETF/ETP | 0,25 % con mínimo 3 € (broker caro) | sin | 11,41 % | 11,36 % | −0,05 pp | −0,05 pp | 10 % | 68 % | no |
+| liquidez remunerada | 2 % anual | con | 18,06 % | 17,07 % | −0,99 pp | −1,01 pp | 20 % | 74 % | no |
+| liquidez remunerada | 2 % anual | sin | 11,41 % | 11,45 % | +0,04 pp | +0,04 pp | 20 % | 70 % | no |
+
 
 Las cifras de este informe salen del código; ninguna está escrita a mano.

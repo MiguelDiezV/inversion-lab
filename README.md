@@ -61,3 +61,10 @@ python scripts/fase3_informe.py
 python informe_mensual.py
 python -m pytest
 ```
+
+## Análisis de sensibilidad (opcional)
+```powershell
+python scripts/sensibilidad.py              # ~20 minutos: repite el experimento con otros supuestos
+python scripts/sensibilidad.py --solo-informe  # solo rehace tabla y gráfico desde resultados/sensibilidad.csv
+python scripts/fase3_informe.py              # incorpora la sección 9 a informes/backtest.md
+```

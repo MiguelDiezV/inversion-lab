@@ -163,6 +163,33 @@ def fig_random(data: dict[str, dict], path: Path) -> None:
     plt.close(fig)
 
 
+def fig_satellite_assets(data: dict[str, dict], trades: dict[str, pd.DataFrame], names: dict[str, str],
+                         path: Path) -> None:
+    """Dinero invertido por el satélite de B (walk-forward, fuera de muestra) en cada ETF."""
+    fig, axes = plt.subplots(1, len(data), figsize=(6.2 * len(data), 4.2), sharex=False)
+    axes = np.atleast_1d(axes)
+    for ax, (title, _) in zip(axes, data.items()):
+        t = trades[title]
+        sat = t[(t["serie"] == "B_oos") & (t["part"] == "satelite")]
+        by = sat.groupby("asset")["amount"].sum().sort_values()
+        labels = [names.get(a, a) for a in by.index]
+        ax.barh(labels, by.values, color=COLOR_B, height=0.6, edgecolor="white", linewidth=2)
+        total = by.sum()
+        for i, v in enumerate(by.values):
+            ax.annotate(f"{_eur(v)} ({v / total * 100:.0f} %)", (v, i), xytext=(4, 0), textcoords="offset points",
+                        va="center", fontsize=8, color=INK)
+        ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(_eur))
+        ax.set_xlim(0, by.max() * 1.35 if len(by) else 1)
+        _style(ax, f"{title}: {len(sat)} compras, {_eur(total)}")
+        ax.grid(axis="y", visible=False)
+        ax.grid(axis="x", color=GRID, linewidth=0.8)
+    fig.suptitle("¿Dónde fue el dinero del satélite? (B walk-forward, fuera de muestra)", x=0.01, ha="left",
+                 fontsize=12, color=INK)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
 # ---------------------------------------------------------------------------
 # Tablas en Markdown
 # ---------------------------------------------------------------------------
@@ -242,7 +269,7 @@ def conclusion(main: dict, nobtc: dict) -> list[str]:
               f"{num(n.loc[1, 'sharpe'])}/{num(n.loc[0, 'sharpe'])} sin él.")
     stable = max(wins / len(r3), winsn / len(r3n)) >= 0.6
     lines = [
-        f"1. **Fuera de muestra ({period}), B {'gana' if ex > 0 else 'pierde'} frente a A por {pts(ex)} de XIRR "
+        f"1. **Fuera de muestra ({period}), B {'gana' if ex > 0 else 'pierde'} frente a A: {pts(ex)} de XIRR "
         f"anual** ({pct(o.loc[1, 'xirr'])} frente a {pct(o.loc[0, 'xirr'])}); sin Bitcoin, {pts(exn)}: {nob}.",
         line2,
         line3,

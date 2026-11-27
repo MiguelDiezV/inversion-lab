@@ -62,3 +62,15 @@
 - 16 tests nuevos (64 en total).
 
 **Resultado con la cartera de ejemplo (nov-2026)**: 100 € → 28,05 € MSCI World, 71,95 € MSCI EM, 0 € Bitcoin (está sobreponderado: 8,5 % vs 5 %), 0 € satélite. Ninguno de los 16 candidatos cumple la regla vigente (caída ≥ 30 %).
+
+## Paso 5a: Análisis de sensibilidad (completado)
+- 28 variantes (14 escenarios × con/sin Bitcoin). **Ninguna cumple los criterios de validación.**
+- % de satélite: con Bitcoin, cuanto más satélite, peor (−0,34 pp al 5 %, −1,33 pp al 20 %), por llevar menos Bitcoin. Sin Bitcoin, todo entre −0,02 y +0,04 pp: empate.
+- Comisiones: casi no influyen (sin comisiones B mejora solo ~0,1 pp). El problema no es el coste sino que las reglas no aciertan.
+- Liquidez al 2 %: sin efecto apreciable.
+- **Fecha de inicio — aquí la conclusión se debilita**: con inicio en 2010 o 2012, B pierde también sin Bitcoin (−0,13 y −0,22 pp). Con inicio en 2016 (sin BTC, +0,28 pp) y 2018 (+0,46 pp con BTC, +0,56 pp sin BTC), B supera el umbral de ventaja; pero solo gana en el 12-33 % de las ventanas de 3 años y su caída máxima es 2,3 pp peor sin Bitcoin. Es una ventaja que depende de la caída de 2020.
+- Lo he dejado escrito en el informe junto al veredicto (`informes/backtest.md`, sección 9 y nota bajo la conclusión).
+
+## Paso 5b: Más tests y revisión del código (completado)
+- 13 tests nuevos (77 en total): selección del walk-forward y sus filtros, liquidez remunerada, caché y fuentes alternativas sin red, precios estancados, calendario con huecos, formatos.
+- Errores encontrados y corregidos durante la noche: frase de riesgo incorrecta en el resumen de la Fase 2; formato "p." roto por la coma decimal; recorte que borró dos funciones del informe (detectado al ejecutar, restaurado); etiquetas del eje X del gráfico de sensibilidad mal redondeadas; descargas que reescribían 90.000 líneas por ruido de redondeo de Yahoo.
