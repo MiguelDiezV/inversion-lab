@@ -1,10 +1,19 @@
+# Entorno y cachés de Python
 .venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 *.egg-info/
+.env
+.vscode/
+
 # Cartera real del usuario: nunca al repositorio
 cartera.yaml
+
+# Datos de mercado descargados (Yahoo/FRED): no se redistribuyen; se regeneran con scripts/fase1_datos.py
+data/raw/
 # Datos procesados: se regeneran con scripts/fase1_datos.py
 data/processed/
-.vscode/
+
+# Encargo original del proyecto (notas personales)
+PROMPT_inversion-lab.md

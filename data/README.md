@@ -7,7 +7,8 @@
 | EUR/USD (USD por 1 EUR) | Yahoo `EURUSD=X` (desde dic-2003) | FRED `DEXUSEU` (desde 1999, sin clave) | Se combinan: Yahoo por defecto; FRED antes de 2003 y cuando Yahoo se desvía > 2 % de FRED (15 ticks erróneos de Yahoo corregidos). |
 
 Los ficheros brutos se guardan en `data/raw/<ticker>.csv` (columnas `date, close, source`) y se reutilizan
-salvo que se ejecute `python scripts/fase1_datos.py --refresh`. Los datos procesados (`data/processed/`)
+salvo que se ejecute `python scripts/fase1_datos.py --refresh`. **No se incluyen en el repositorio** (los precios de Yahoo no se redistribuyen):
+la primera ejecución de `scripts/fase1_datos.py` los descarga. Los datos procesados (`data/processed/`)
 se regeneran siempre a partir de `data/raw/`.
 
 ## Proceso
@@ -34,5 +35,5 @@ La tabla completa (activo, proxy, fecha de inicio y producto UCITS equivalente) 
 - **URTH 2012-2016** tiene precios poco fiables (correlación mensual 0,95 con el sintético frente a 0,996 después): por eso no se usa.
 - **Bitcoin** de Yahoo desde sep-2014 (precio spot). Un ETP de Bitcoin comprable desde España no existe hasta ~2019-2020; antes es hipotético.
 - **Sesgo de supervivencia**: los 16 candidatos son ETFs que existen y son populares hoy. Un inversor en 2004 no habría sabido que QUAL o USMV iban a existir, ni que estos sectores/regiones seguirían siendo relevantes. Los ETFs cerrados o fusionados no aparecen. Esto favorece al satélite.
-- **Cierre ajustado de Yahoo**: Yahoo recalcula el histórico ajustado al pagarse dividendos, así que una descarga futura puede diferir ligeramente. Por eso los brutos se guardan en `data/raw/`.
+- **Cierre ajustado de Yahoo**: Yahoo recalcula el histórico ajustado al pagarse dividendos, así que una descarga futura puede diferir ligeramente. Por eso los brutos se guardan en `data/raw/` (en local, no en el repositorio): con una descarga nueva (nov-2026) la XIRR fuera de muestra cambió en centésimas (B − A: −0,96 pp frente a −0,99 pp con Bitcoin) y el veredicto no varió.
 - Los saltos > 15 % detectados (oct-2008, mar-2009, mar-2020, ene-2001) corresponden a movimientos reales de mercado y se mantienen.
