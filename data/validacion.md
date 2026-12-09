@@ -6,26 +6,26 @@ Tipo de cambio: {'fx_ticks_corregidos_con_fred': 15, 'fx_dias_solo_fred': 1265, 
 
 | serie | inicio | fin | observaciones | fechas_duplicadas | fines_de_semana | huecos | hueco_max_dias | precios_no_positivos | saltos | max_dias_precio_repetido |
 |---|---|---|---|---|---|---|---|---|---|---|
-| world | 2001-08-28 | 2026-11-27 | 6589 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| em | 2003-04-14 | 2026-11-27 | 6165 | 0 | 0 | 0 | 0 | 0 | 3 | 1 |
-| btc | 2014-09-17 | 2026-11-27 | 3183 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| sp500 | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| europa | 2000-07-28 | 2026-11-27 | 6871 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| japon | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| pacifico | 2001-10-26 | 2026-11-27 | 6546 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| small_us | 2000-05-26 | 2026-11-27 | 6916 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| value_us | 2000-05-26 | 2026-11-27 | 6916 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| calidad | 2013-07-18 | 2026-11-27 | 3487 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| minvol | 2011-10-20 | 2026-11-27 | 3942 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| dividendos | 2003-11-07 | 2026-11-27 | 6016 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| tecnologia | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| salud | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| financiero | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 5 | 1 |
-| consumo_basico | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| energia | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 3 | 1 |
-| industrial | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| inmobiliario | 2004-09-29 | 2026-11-27 | 5783 | 0 | 0 | 0 | 0 | 0 | 5 | 1 |
-| eurusd | 1999-01-04 | 2026-11-27 | 7280 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| world | 2001-08-28 | 2026-12-09 | 6597 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| em | 2003-04-14 | 2026-12-09 | 6173 | 0 | 0 | 0 | 0 | 0 | 3 | 1 |
+| btc | 2014-09-17 | 2026-12-09 | 3191 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+| sp500 | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| europa | 2000-07-28 | 2026-12-09 | 6879 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| japon | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| pacifico | 2001-10-26 | 2026-12-09 | 6554 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| small_us | 2000-05-26 | 2026-12-09 | 6924 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| value_us | 2000-05-26 | 2026-12-09 | 6924 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| calidad | 2013-07-18 | 2026-12-09 | 3495 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| minvol | 2011-10-20 | 2026-12-09 | 3950 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| dividendos | 2003-11-07 | 2026-12-09 | 6024 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| tecnologia | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| salud | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| financiero | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 5 | 1 |
+| consumo_basico | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| energia | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 3 | 1 |
+| industrial | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| inmobiliario | 2004-09-29 | 2026-12-09 | 5791 | 0 | 0 | 0 | 0 | 0 | 5 | 1 |
+| eurusd | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
 
 Saltos diarios por encima del umbral (15 % ETFs, 30 % Bitcoin, 5 % EUR/USD):
 
@@ -72,4 +72,4 @@ Saltos diarios por encima del umbral (15 % ETFs, 30 % Bitcoin, 5 % EUR/USD):
 | industrial | satelite | XLI | yahoo | 1999-01-04 | SPDR S&P US Industrials Select Sector UCITS ETF |
 | inmobiliario | satelite | VNQ | yahoo | 2004-09-29 | iShares Developed Markets Property Yield UCITS ETF |
 
-Proxy sintético de `world` frente al real (solapamiento, rendimientos mensuales): correlación 0.994, tracking error 1.67%/año, diferencia de CAGR -0.41%/año.
+Proxy sintético de `world` frente al real (solapamiento, rendimientos mensuales): correlación 0.994, tracking error 1.66%/año, diferencia de CAGR -0.39%/año.
