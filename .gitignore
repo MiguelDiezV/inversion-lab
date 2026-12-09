@@ -17,3 +17,7 @@ data/processed/
 
 # Encargo original del proyecto (notas personales)
 PROMPT_inversion-lab.md
+
+# Informes mensuales con la cartera real: nunca al repositorio
+# (el ejemplo versionado es informes/ejemplo_2026-11.md, hecho con cartera.example.yaml)
+informes/[0-9][0-9][0-9][0-9]-[0-9][0-9].md

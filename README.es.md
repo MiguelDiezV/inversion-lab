@@ -78,7 +78,7 @@ python -m pip install -r requirements.txt
 python scripts/fase1_datos.py      # 1. descarga precios (Yahoo/FRED) en data/raw/, los pasa a euros y los valida
 python scripts/fase2_backtest.py   # 2. backtest + walk-forward (~2 min) -> resultados/
 python scripts/fase3_informe.py    # 3. informe + gráficos -> informes/backtest.md, informes/figuras/
-python informe_mensual.py          # 4. informe mensual -> informes/AAAA-MM.md
+python informe_mensual.py          # 4. informe mensual -> informes/AAAA-MM.md (local, ignorado por git; ejemplo: informes/ejemplo_2026-11.md)
 python -m pytest                   # tests (77)
 ```
 

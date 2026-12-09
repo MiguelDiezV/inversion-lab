@@ -11,7 +11,7 @@ Parámetros: 100 €/mes, núcleo 85 % / satélite 15 %. Todo está en git (un c
    2004, prueba 2014-2026), con comisiones reales de MyInvestor, variantes liquidez/núcleo, ventanas móviles,
    control con compras al azar y repetición sin Bitcoin. Criterios de veredicto fijados antes de ver los resultados.
 3. **Fase 3 · Informe**: `informes/backtest.md` con 7 gráficos, tablas, conclusión, fiscalidad, sesgos y glosario.
-4. **Fase 4 · Informe mensual**: `python informe_mensual.py` → `informes/2026-11.md`, hecho con la cartera de
+4. **Fase 4 · Informe mensual**: `python informe_mensual.py` → `informes/ejemplo_2026-11.md`, hecho con la cartera de
    ejemplo. Recomienda **solo el núcleo** y explica por qué no el satélite (lo lee del veredicto, no está fijo).
 5. **Extras**: análisis de sensibilidad (28 variantes), 77 tests, revisión de código y lint, y comprobación de
    que todo se reproduce **idéntico byte a byte** en un clon limpio con un entorno virtual nuevo.
