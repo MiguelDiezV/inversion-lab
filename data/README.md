@@ -11,6 +11,28 @@ salvo que se ejecute `python scripts/fase1_datos.py --refresh`. **No se incluyen
 la primera ejecución de `scripts/fase1_datos.py` los descarga. Los datos procesados (`data/processed/`)
 se regeneran siempre a partir de `data/raw/`.
 
+## S&P 500 de Robert Shiller (1871–hoy, mensual, USD)
+- **Fuente:** `ie_data.xls`, hoja "Data", de [shillerdata.com](https://shillerdata.com/) (datos de *Irrational Exuberance*).
+  La página enlaza el fichero en `img1.wsimg.com` con un identificador que cambia en cada actualización, así que
+  `shiller_url()` lo lee de la página en cada descarga. La copia antigua de Yale (`econ.yale.edu/~shiller/data/ie_data.xls`)
+  dejó de actualizarse en 2023.
+- **Caché:** `data/raw/shiller_ie_data.xls` (ignorado por git); `load_shiller(refresh=True)` la renueva. Si la descarga falla, se usa la caché.
+- **Columnas:** `price` (P), `dividend` (D), `cpi` (CPI) y `tr_nominal`, índice de rentabilidad total nominal:
+  `r_t = (P_t + D_t/12) / P_{t-1} − 1`, encadenado desde 1 en ene-1871. En términos reales: `tr_nominal / cpi`.
+  Comprobado: deflactado con el CPI coincide con la columna "Real Total Return Price" de Shiller (diferencia < 1e-14).
+- **Fechas:** `AAAA.MM`, donde los decimales son el mes: `1871.1` es octubre y `1871.01` enero. Se etiquetan con el día 1 del mes.
+- **Final de la serie:** se quitan los últimos meses sin dividendo (en dic-2026 la serie acaba en sep-2026).
+
+### Limitaciones
+- **P es la media mensual de los cierres diarios, no el cierre de fin de mes** (salvo el último mes publicado, que es el cierre de un día concreto).
+  Promediar suaviza la serie: la volatilidad mensual y las caídas máximas salen algo menores que con cierres, y los rendimientos
+  de meses consecutivos quedan ligeramente autocorrelados. No es lo que vería un inversor que compra un día concreto del mes.
+- **D es un dividendo anual (suma de 12 meses)** interpolado a partir de datos trimestrales o anuales; `D/12` reparte el dividendo
+  por igual entre los meses. Los últimos meses de D son estimaciones que Shiller revisa.
+- **Antes de 1926** el índice es la reconstrucción de Cowles, no el S&P 500 real; y en todo el periodo hay sesgo de supervivencia
+  (el mercado de EE. UU. es el que mejor ha salido del siglo XX).
+- **Sin costes, sin impuestos y en USD:** no es lo que vive un inversor en euros. El CPI es el de EE. UU.; los últimos meses de CPI son estimados.
+
 ## Proceso
 1. Descarga ticker a ticker con reintentos (la descarga en paralelo de Yahoo da errores de DNS/limitación).
 2. Calendario de días laborables (lunes-viernes). Los festivos se rellenan con el último precio (máximo 5 días); nunca se rellena hacia atrás.

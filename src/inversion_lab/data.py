@@ -1,13 +1,16 @@
 """Descarga, caché y preparación de precios en euros.
 
 Fuente principal: Yahoo Finance (yfinance). Alternativas: Stooq para precios y
-FRED (DEXUSEU) para el tipo de cambio EUR/USD.
+FRED (DEXUSEU) para el tipo de cambio EUR/USD. Aparte, el S&P 500 mensual de
+Robert Shiller desde 1871 (`load_shiller`), en USD.
 """
 from __future__ import annotations
 
+import html
 import io
 import json
 import logging
+import re
 import time
 from pathlib import Path
 
@@ -306,3 +309,83 @@ def load_prices(path: Path | None = None) -> pd.DataFrame:
     """Lee los precios procesados en euros."""
     path = path or PROCESSED_DIR / "precios_eur.csv"
     return pd.read_csv(path, parse_dates=["date"], index_col="date")
+
+
+# ---------------------------------------------------------------------------
+# Shiller: S&P 500 mensual desde 1871 (ie_data.xls)
+# ---------------------------------------------------------------------------
+SHILLER_PAGE = "https://shillerdata.com/"
+
+
+def shiller_url() -> str:
+    """URL vigente de ie_data.xls: la página la enlaza con un identificador que cambia en cada actualización."""
+    resp = requests.get(SHILLER_PAGE, timeout=30)
+    resp.raise_for_status()
+    m = re.search(r'href="([^"]*/ie_data\.xls[^"]*)"', resp.text)
+    if m is None:
+        raise RuntimeError(f"No se encontró el enlace a ie_data.xls en {SHILLER_PAGE}")
+    url = html.unescape(m.group(1))
+    return "https:" + url if url.startswith("//") else url
+
+
+def get_shiller_xls(refresh: bool = False, raw_dir: Path = RAW_DIR) -> Path:
+    """Ruta a ie_data.xls en `data/raw/`. Descarga si no hay caché o con `refresh=True`.
+
+    Si la descarga falla y hay caché, se usa la caché (y se avisa).
+    """
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    path = raw_dir / "shiller_ie_data.xls"
+    if path.exists() and not refresh:
+        return path
+    try:
+        resp = requests.get(shiller_url(), timeout=60)
+        resp.raise_for_status()
+        path.write_bytes(resp.content)
+    except Exception as err:  # noqa: BLE001
+        if not path.exists():
+            raise RuntimeError(f"No se pudo descargar ie_data.xls: {err}") from err
+        log.warning("Usando caché de Shiller (descarga falló: %s)", err)
+    return path
+
+
+def read_shiller_xls(path: Path) -> pd.DataFrame:
+    """Columnas Date, P, D y CPI de la hoja "Data", sin procesar (fechas como 1871.01)."""
+    sheet = pd.read_excel(path, sheet_name="Data", header=None, engine="calamine")
+    header = sheet.index[sheet[0] == "Date"][0]
+    raw = sheet.iloc[header + 1:, [0, 1, 2, 4]]
+    raw.columns = ["date", "price", "dividend", "cpi"]
+    return raw.reset_index(drop=True)
+
+
+def _shiller_date(x: float) -> pd.Timestamp:
+    """AAAA.MM: los decimales son el mes, no una fracción del año (1871.1 = octubre)."""
+    year = int(x)
+    month = round((x - year) * 100)
+    if not 1 <= month <= 12:
+        raise ValueError(f"Fecha de Shiller no válida: {x}")
+    return pd.Timestamp(year=year, month=month, day=1)
+
+
+def shiller_monthly(raw: pd.DataFrame) -> pd.DataFrame:
+    """Serie mensual limpia con índice de rentabilidad total nominal (USD).
+
+    D es el dividendo anual (suma de 12 meses), así que cada mes se cobra D/12:
+        r_t = (P_t + D_t / 12) / P_{t-1} − 1,   tr_nominal_t = Π (1 + r_s), con tr_nominal_0 = 1.
+    Se quitan las notas al pie (sin fecha) y los últimos meses, que aún no traen dividendo.
+    """
+    df = raw.copy()
+    df["date"] = pd.to_numeric(df["date"], errors="coerce")
+    df = df.dropna(subset=["date"])
+    for col in ("price", "dividend", "cpi"):
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    df.index = pd.DatetimeIndex([_shiller_date(x) for x in df["date"]], name="date")
+    df = df.loc[: df["dividend"].last_valid_index(), ["price", "dividend", "cpi"]]
+
+    r = (df["price"] + df["dividend"] / 12) / df["price"].shift(1) - 1
+    df["tr_nominal"] = (1 + r.fillna(0)).cumprod()
+    return df
+
+
+def load_shiller(refresh: bool = False, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+    """S&P 500 mensual de Shiller: price, dividend, cpi y tr_nominal (ver `shiller_monthly`)."""
+    return shiller_monthly(read_shiller_xls(get_shiller_xls(refresh, raw_dir)))
