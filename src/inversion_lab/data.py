@@ -389,3 +389,73 @@ def shiller_monthly(raw: pd.DataFrame) -> pd.DataFrame:
 def load_shiller(refresh: bool = False, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
     """S&P 500 mensual de Shiller: price, dividend, cpi y tr_nominal (ver `shiller_monthly`)."""
     return shiller_monthly(read_shiller_xls(get_shiller_xls(refresh, raw_dir)))
+
+
+# ---------------------------------------------------------------------------
+# Tipo monetario del euro: EONIA hasta 2019-09-30 y €STR desde 2019-10-01 (BCE)
+# ---------------------------------------------------------------------------
+ECB_API = "https://data-api.ecb.europa.eu/service/data"
+EONIA_KEY = "EON/D.EONIA_TO.RATE"          # EONIA, desde 1999-01-04 (dejó de publicarse el 2022-01-03)
+ESTR_KEY = "EST/B.EU000A2X2A25.WT"         # €STR, tipo medio ponderado por volumen, desde 2019-10-01
+ESTR_START = pd.Timestamp("2019-10-01")
+
+
+def fetch_ecb(key: str) -> pd.Series:
+    """Serie del portal de datos del BCE (CSV, sin clave). Fechas = día al que se refiere el tipo."""
+    resp = requests.get(f"{ECB_API}/{key}", params={"format": "csvdata"}, timeout=60)
+    resp.raise_for_status()
+    df = pd.read_csv(io.StringIO(resp.text), usecols=["TIME_PERIOD", "OBS_VALUE"])
+    s = df.set_index(pd.to_datetime(df["TIME_PERIOD"]))["OBS_VALUE"].astype(float).sort_index()
+    s.index.name = "date"
+    s.name = key
+    return s
+
+
+def euro_overnight(eonia: pd.Series, estr: pd.Series) -> pd.Series:
+    """EONIA hasta el 2019-09-30 y €STR desde el 2019-10-01, en % anual (ACT/360)."""
+    s = pd.concat([eonia[eonia.index < ESTR_START], estr[estr.index >= ESTR_START]]).sort_index()
+    s.name = "eur_overnight"
+    return s
+
+
+def get_euro_overnight(refresh: bool = False, raw_dir: Path = RAW_DIR) -> pd.Series:
+    """Tipo a un día del euro desde 1999, con caché en `data/raw/eur_overnight.csv`.
+
+    Si la descarga falla y hay caché, se usa la caché (y se avisa).
+    """
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    path = raw_dir / "eur_overnight.csv"
+    if path.exists() and not refresh:
+        return pd.read_csv(path, parse_dates=["date"], index_col="date")["eur_overnight"]
+    try:
+        s = euro_overnight(fetch_ecb(EONIA_KEY), fetch_ecb(ESTR_KEY))
+        s.to_frame().to_csv(path, index_label="date")
+        return s
+    except Exception as err:  # noqa: BLE001
+        if not path.exists():
+            raise RuntimeError(f"No se pudo descargar el tipo monetario del BCE: {err}") from err
+        log.warning("Usando caché del tipo monetario (descarga falló: %s)", err)
+        return pd.read_csv(path, parse_dates=["date"], index_col="date")["eur_overnight"]
+
+
+def cash_growth(rates: pd.Series, start, end) -> float:
+    """Factor acumulado G(start, end) del efectivo al tipo a un día, ACT/360, sin suelo en 0.
+
+    Cada tipo r_i (en %) se aplica desde su fecha hasta la siguiente con tipo, en días naturales:
+        G = Π (1 + r_i/100 · d_i/360)
+    Los fines de semana y festivos cuentan con el tipo del último día con fixing (como el índice
+    compuesto del €STR). Si `start` no tiene fixing, se usa el último anterior.
+    G(a,c) = G(a,b)·G(b,c) solo si b tiene fixing: partir un fin de semana capitaliza a mitad de periodo.
+    """
+    start, end = pd.Timestamp(start), pd.Timestamp(end)
+    if end < start:
+        raise ValueError("end debe ser >= start")
+    r = rates.dropna().sort_index()
+    if r.index[0] > start:
+        raise ValueError(f"No hay tipo en o antes de {start.date()}")
+    if end == start:
+        return 1.0
+    fechas = pd.DatetimeIndex([start]).append(r.index[(r.index > start) & (r.index < end)])
+    tipos = r.reindex(fechas, method="ffill").to_numpy()
+    dias = (fechas[1:].append(pd.DatetimeIndex([end])) - fechas).days.to_numpy()
+    return float(np.prod(1 + tipos / 100 * dias / 360))

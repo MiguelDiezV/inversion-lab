@@ -33,6 +33,22 @@ se regeneran siempre a partir de `data/raw/`.
   (el mercado de EE. UU. es el que mejor ha salido del siglo XX).
 - **Sin costes, sin impuestos y en USD:** no es lo que vive un inversor en euros. El CPI es el de EE. UU.; los últimos meses de CPI son estimados.
 
+## Tipo monetario del euro (EONIA → €STR, diario, % anual ACT/360)
+- **Fuente:** API del portal de datos del BCE (`https://data-api.ecb.europa.eu/service/data/<clave>?format=csvdata`, sin clave de API).
+  | tramo | serie | clave | desde |
+  |---|---|---|---|
+  | hasta 2019-09-30 | EONIA | `EON.D.EONIA_TO.RATE` | 1999-01-04 |
+  | desde 2019-10-01 | €STR (tipo medio ponderado por volumen) | `EST.B.EU000A2X2A25.WT` | 2019-10-01 |
+- **Fecha:** el día al que se refiere el tipo (el €STR se publica al día hábil siguiente).
+- **Caché:** `data/raw/eur_overnight.csv` (ignorado por git); `get_euro_overnight(refresh=True)` la renueva. Si la descarga falla, se usa la caché.
+- **Factor acumulado** `cash_growth(tipos, inicio, fin)`: `G = Π (1 + r_i/100 · d_i/360)`, con `d_i` los días naturales hasta el siguiente fixing
+  (fines de semana y festivos con el tipo del último día hábil, como el índice compuesto del €STR). **Sin suelo en 0**: con tipos
+  negativos G < 1 (jun-2014 → jul-2022: G = 0,970).
+
+### Limitaciones
+- **Salto de −8,5 pb en el empalme:** desde oct-2019 el EONIA se calculaba como €STR + 8,5 pb, así que el 2019-09-30 → 2019-10-01 el tipo baja de −0,451 % a −0,549 % sin que cambie el mercado.
+- Es un tipo interbancario: un ahorrador no lo cobra tal cual (cuentas remuneradas y monetarios van por debajo, por comisiones o por tipos de cuenta) y la remuneración tributa. Es una cota alta de lo que rinde el efectivo de verdad.
+
 ## Proceso
 1. Descarga ticker a ticker con reintentos (la descarga en paralelo de Yahoo da errores de DNS/limitación).
 2. Calendario de días laborables (lunes-viernes). Los festivos se rellenan con el último precio (máximo 5 días); nunca se rellena hacia atrás.
