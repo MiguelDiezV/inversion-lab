@@ -33,21 +33,63 @@ def test_eur_return_combines_asset_and_currency():
     assert eur.iloc[1] / eur.iloc[0] == pytest.approx(1.0)
 
 
-def test_combine_fx_prefers_fred_on_bad_yahoo_tick():
+def test_combine_fx_uses_fred_where_both_exist():
+    # Antes Yahoo era la fuente principal; ahora es FRED (hora documentada: mediodía de Nueva York).
     idx = pd.bdate_range("2020-01-01", periods=4)
     yahoo = pd.Series([1.10, 1.11, 1.50, 1.12], index=idx)   # 1.50 es un tick erróneo
-    fred = pd.Series([1.10, 1.11, 1.115, 1.12], index=idx)
+    fred = pd.Series([1.10, 1.105, 1.115, 1.12], index=idx)
+    fx = combine_fx(yahoo, fred, {})
+    assert fx.tolist() == pytest.approx(fred.tolist())
+
+
+def test_combine_fx_yahoo_lagged_one_day_does_not_change_fred_period():
+    idx = pd.bdate_range("2020-01-01", periods=6)
+    fred = pd.Series([1.10, 1.12, 1.09, 1.15, 1.13, 1.14], index=idx)
+    yahoo = fred.shift(1).dropna()  # Yahoo[d] = FRED[d-1], como desde 2010
+    fx = combine_fx(yahoo, fred, {})
+    assert fx.index.equals(idx)
+    assert fx.tolist() == pytest.approx(fred.tolist())
+
+
+def test_combine_fx_fred_holiday_carries_last_fred_value():
+    fred = pd.Series([1.10, 1.30], index=pd.DatetimeIndex(["2020-07-02", "2020-07-06"]))
+    yahoo = pd.Series([1.11, 1.20, 1.31], index=pd.DatetimeIndex(["2020-07-02", "2020-07-03", "2020-07-06"]))
     info = {}
     fx = combine_fx(yahoo, fred, info)
-    assert fx.iloc[2] == pytest.approx(1.115)
-    assert info["fx_ticks_corregidos_con_fred"] == 1
+    assert fx.loc["2020-07-03"] == pytest.approx(1.10)  # festivo de FRED: su último valor, no Yahoo
+    assert info["fx_dias_festivo_fred_arrastrado"] == 1
 
 
-def test_combine_fx_fills_with_fred_before_yahoo_starts():
-    yahoo = pd.Series([1.2], index=pd.DatetimeIndex(["2020-01-03"]))
-    fred = pd.Series([1.0, 1.1, 1.2], index=pd.bdate_range("2020-01-01", periods=3))
+def test_combine_fx_tail_uses_next_yahoo_session_and_last_day_uses_last_yahoo():
+    fred = pd.Series([1.10, 1.11], index=pd.DatetimeIndex(["2020-01-02", "2020-01-03"]))
+    yahoo = pd.Series([1.105, 1.112, 1.120, 1.125, 1.130],
+                      index=pd.DatetimeIndex(["2020-01-02", "2020-01-03", "2020-01-06", "2020-01-07", "2020-01-08"]))
+    info = {}
+    fx = combine_fx(yahoo, fred, info)
+    assert fx.loc["2020-01-03"] == pytest.approx(1.11)    # último dato de FRED
+    assert fx.loc["2020-01-06"] == pytest.approx(1.125)   # Yahoo de la sesión siguiente (d+1)
+    assert fx.loc["2020-01-07"] == pytest.approx(1.130)
+    assert fx.loc["2020-01-08"] == pytest.approx(1.130)   # último día: el último dato de Yahoo
+    assert info["fx_dias_yahoo_cola"] == 3 and info["fx_ultimo_fred"] == "2020-01-03"
+
+
+def test_combine_fx_discards_bad_yahoo_tick_in_tail():
+    fred = pd.Series([1.10], index=pd.DatetimeIndex(["2020-01-02"]))
+    yahoo = pd.Series([1.10, 1.101, 1.50, 1.102],
+                      index=pd.DatetimeIndex(["2020-01-02", "2020-01-03", "2020-01-06", "2020-01-07"]))
+    info = {}
+    fx = combine_fx(yahoo, fred, info)
+    # 01-03 usaría Yahoo de 01-06 (1,50, tick erróneo): se descarta y se arrastra FRED.
+    assert fx.loc["2020-01-03"] == pytest.approx(1.10)
+    assert fx.loc["2020-01-06"] == pytest.approx(1.102)
+    assert info["fx_ticks_yahoo_descartados"] == 1
+
+
+def test_combine_fx_before_fred_starts_uses_yahoo_same_day():
+    yahoo = pd.Series([1.20, 1.205, 1.30], index=pd.bdate_range("2020-01-01", periods=3))
+    fred = pd.Series([1.21], index=pd.DatetimeIndex(["2020-01-03"]))
     fx = combine_fx(yahoo, fred, {})
-    assert fx.tolist() == pytest.approx([1.0, 1.1, 1.2])
+    assert fx.tolist() == pytest.approx([1.20, 1.205, 1.21])
 
 
 def test_align_forward_fills_holidays_but_never_backwards():

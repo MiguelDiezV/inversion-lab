@@ -1,7 +1,7 @@
 """Descarga, caché y preparación de precios en euros.
 
-Fuente principal: Yahoo Finance (yfinance). Alternativas: Stooq para precios y
-FRED (DEXUSEU) para el tipo de cambio EUR/USD. Aparte, el S&P 500 mensual de
+Precios: Yahoo Finance (yfinance), con Stooq como alternativa. Tipo de cambio EUR/USD:
+FRED (DEXUSEU), con Yahoo solo fuera de su periodo (`combine_fx`). Aparte, el S&P 500 mensual de
 Robert Shiller desde 1871 (`load_shiller`), en USD; el tipo a un día del euro
 (`get_euro_overnight`); y el mercado de EE. UU. y la letra a 1 mes de Kenneth
 French, diario desde 1926 (`load_french_daily`), en USD.
@@ -119,10 +119,8 @@ def get_series(ticker: str, start: str, refresh: bool = False, raw_dir: Path = R
 
 
 def get_fx(cfg: dict, refresh: bool = False, raw_dir: Path = RAW_DIR) -> tuple[pd.Series, dict]:
-    """Tipo EUR/USD (USD por 1 EUR). Yahoo como principal; FRED rellena y corrige.
-
-    Yahoo tiene algunos ticks erróneos en EURUSD=X: si en una fecha difiere más de
-    un 2 % de FRED, se usa FRED. Antes del inicio de Yahoo (dic-2003) se usa FRED.
+    """Tipo EUR/USD (USD por 1 EUR). FRED como principal; Yahoo solo después de su último
+    dato (ver `combine_fx`).
     """
     start = cfg["datos"]["historico_desde"]
     info: dict = {}
@@ -151,21 +149,53 @@ def get_fx(cfg: dict, refresh: bool = False, raw_dir: Path = RAW_DIR) -> tuple[p
 
 
 def combine_fx(yahoo: pd.Series | None, fred: pd.Series | None, info: dict, tol: float = 0.02) -> pd.Series:
-    """Combina Yahoo y FRED: Yahoo por defecto; FRED donde Yahoo falta o se desvía > tol."""
+    """Combina FRED y Yahoo: FRED es la fuente principal; Yahoo solo fuera del periodo de FRED.
+
+    Por qué FRED: `DEXUSEU` es el cambio de mediodía en Nueva York del mismo día (hora documentada).
+    Yahoo `EURUSD=X` fechado en d es, desde agosto de 2010, el cambio de d−1 (comprobado contra FRED),
+    así que dividir el precio de d por él mezcla dos días.
+
+    - Hasta la última fecha de FRED: el valor de FRED. En sus festivos (fechas con Yahoo y sin FRED),
+      el último valor de FRED.
+    - Después de la última fecha de FRED: para cada fecha d de Yahoo, el dato de Yahoo de la sesión
+      siguiente (d+1), que es el cambio de d; en la última fecha, el último dato de Yahoo.
+    - Antes de la primera fecha de FRED: Yahoo del mismo día (no hay FRED que arrastrar).
+    - Ticks erróneos de Yahoo: en esos tramos, un valor que se aleje más de `tol` del FRED más cercano
+      (el último anterior o, si no hay, el primero posterior) se descarta y se arrastra el anterior.
+    - Si falta una de las dos fuentes, se usa la otra tal cual.
+    """
     if yahoo is None:
         info["fx_fuente"] = "fred"
         return fred.astype(float)
     if fred is None:
         info["fx_fuente"] = "yahoo"
         return yahoo.astype(float)
-    idx = yahoo.index.union(fred.index)
-    y = yahoo.reindex(idx)
-    f = fred.reindex(idx)
-    bad = (y - f).abs() / f > tol
-    info["fx_ticks_corregidos_con_fred"] = int(bad.sum())
-    info["fx_dias_solo_fred"] = int((y.isna() & f.notna()).sum())
-    info["fx_fuente"] = "yahoo (corregido y completado con FRED)"
-    out = y.where(~bad & y.notna(), f)
+    yahoo = yahoo.dropna().sort_index().astype(float)
+    fred = fred.dropna().sort_index().astype(float)
+    f0, f1 = fred.index[0], fred.index[-1]
+
+    # Tramo de FRED (con sus festivos arrastrados en las fechas en que Yahoo sí tiene dato).
+    idx_f = fred.index.union(yahoo.index[(yahoo.index > f0) & (yahoo.index < f1)])
+    tramo_f = fred.reindex(idx_f).ffill()
+
+    # Tramos de Yahoo: antes de FRED (mismo día) y después (sesión siguiente; el último día, el último dato).
+    antes = yahoo[yahoo.index < f0]
+    cola_fechas = yahoo.index[yahoo.index > f1]
+    siguiente = yahoo.shift(-1).fillna(yahoo.iloc[-1])
+    cola = siguiente.reindex(cola_fechas)
+    usados = pd.concat([antes, cola])
+    referencia = fred.reindex(usados.index.union(fred.index)).ffill().bfill().reindex(usados.index)
+    malos = (usados - referencia).abs() / referencia > tol
+    usados = usados.mask(malos)
+
+    out = pd.concat([usados[usados.index < f0], tramo_f, usados[usados.index > f1]]).sort_index()
+    out = out.ffill()
+    info["fx_fuente"] = "fred (Yahoo de la sesión siguiente después del último dato de FRED)"
+    info["fx_ultimo_fred"] = str(f1.date())
+    info["fx_dias_festivo_fred_arrastrado"] = int(len(idx_f) - len(fred))
+    info["fx_dias_yahoo_antes_de_fred"] = int(len(antes))
+    info["fx_dias_yahoo_cola"] = int(len(cola_fechas))
+    info["fx_ticks_yahoo_descartados"] = int(malos.sum())
     return out.dropna().astype(float)
 
 
