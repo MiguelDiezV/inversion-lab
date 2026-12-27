@@ -647,3 +647,34 @@ def load_french_monthly(refresh: bool = False, raw_dir: Path = RAW_DIR, region: 
     """r_mkt y rf mensuales de French (primer bloque del fichero, sin el anual), para validar el diario."""
     path = _french_paths(region, refresh, raw_dir, diario=False)
     return french_monthly(read_french_csv(french_csv_text(path), 6))
+
+
+# ---------------------------------------------------------------------------
+# Utilidades comunes de los mitos (cazador-mitos): corte por fecha e índice de efectivo
+# ---------------------------------------------------------------------------
+def cut_series(serie: pd.Series, end: str, name: str) -> pd.Series:
+    """`serie` hasta `end` incluida. ValueError si los datos no llegan a esa fecha.
+
+    Fijar la fecha de fin hace que las ventanas sean las mismas se ejecute cuando se ejecute.
+    """
+    fin = pd.Timestamp(end)
+    if serie.index[-1] < fin:
+        raise ValueError(f"{name}: los datos acaban el {serie.index[-1].date()} y el análisis "
+                         f"necesita llegar al {fin.date()}. Actualiza la descarga o revisa la fecha de fin.")
+    return serie[serie.index <= fin]
+
+
+def cash_index(rates: pd.Series, dates: pd.DatetimeIndex) -> pd.Series:
+    """Índice acumulado G del efectivo en el calendario `dates`, con G = 1 en la primera.
+
+    G_i = G_{i−1} · cash_growth(rates, dates[i−1], dates[i]) (ACT/360, sin suelo en 0; fines de
+    semana y festivos con el último tipo publicado). ValueError si los tipos no cubren el periodo.
+    """
+    rates = rates.dropna().sort_index()
+    if len(dates) > 1 and rates.index[-1] < dates[-2]:
+        raise ValueError(f"Los tipos acaban el {rates.index[-1].date()} y el índice de efectivo "
+                         f"necesita un tipo del {dates[-2].date()}")
+    g = np.ones(len(dates))
+    for i in range(1, len(dates)):
+        g[i] = g[i - 1] * cash_growth(rates, dates[i - 1], dates[i])
+    return pd.Series(g, index=dates)

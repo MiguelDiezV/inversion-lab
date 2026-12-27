@@ -83,6 +83,18 @@ def contribution_dates(prices: pd.DataFrame, start, end, required: list[str]) ->
     return pd.DatetimeIndex(firsts.values)
 
 
+def first_month_sessions(prices: pd.Series) -> pd.DatetimeIndex:
+    """Primera sesión de cada mes de una serie (contribution_dates), sin el primer mes si la serie
+    empieza después de su primer día hábil (ese mes no tiene su primera sesión real)."""
+    idx = prices.dropna().index
+    if len(idx) == 0:
+        return pd.DatetimeIndex([])
+    first = contribution_dates(prices.to_frame("p"), idx[0], idx[-1], ["p"])
+    if idx[0] > pd.offsets.BMonthBegin().rollback(idx[0]):
+        first = first[1:]
+    return first
+
+
 def core_weights_on(date: pd.Timestamp, cfg: SimConfig, prices: pd.DataFrame) -> dict[str, float]:
     """Pesos del núcleo en una fecha: 80/20 y, si hay BTC, BTC toma su peso del total."""
     w = dict(cfg.core_weights)
