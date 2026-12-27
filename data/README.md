@@ -52,9 +52,16 @@ se regeneran siempre a partir de `data/raw/`.
 ## Mercado de EE. UU. y letra a 1 mes de Kenneth French (diario desde 1926-07-01, USD)
 - **Fuente:** biblioteca de datos de [Kenneth French](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), factores Fama/French de 3 factores:
   - diario: `https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip`
-  - mensual (solo para validar): `https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip`
+  - mensual (para reconstruir el tipo diario y para validar): `https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip`
 - **Qué contiene:** `Mkt-RF` es la rentabilidad del mercado de EE. UU. (todas las acciones de CRSP en NYSE, AMEX y NASDAQ, ponderadas por capitalización, **con dividendos reinvertidos**) menos `RF`, la letra del Tesoro a 1 mes. La letra viene de **Ibbotson Associates hasta mayo de 2024 y del ICE BofA US 1-Month Treasury Bill Index desde junio de 2024**. En el diario, `RF` es el tipo diario simple que, compuesto sobre las sesiones del mes, da el de la letra a 1 mes. Los datos vienen en %.
-- **Columnas de `load_french_daily()`:** `r_mkt = (Mkt−RF) + RF`, `rf`, `tr_mkt = Π (1 + r_mkt)` y `cash = Π (1 + rf)`, en tanto por uno y encadenados desde la primera sesión. `load_french_monthly()` da `r_mkt` y `rf` mensuales (fecha = día 1 del mes; solo el primer bloque del fichero, sin el anual).
+- **Columnas de `load_french_daily()`** (carga los dos ficheros, el diario y el mensual), en tanto por uno:
+  - `rf`: tipo diario **reconstruido desde la letra mensual**, `rf = (1 + RF_mes)^(1/sesiones_del_mes) − 1`, sin redondear (ver "Redondeo de RF diario y corrección").
+  - `r_mkt = (Mkt−RF) + rf`, con `Mkt−RF` del fichero diario.
+  - `rf_publicado`: el `RF` del fichero diario, tal cual (redondeado).
+  - `tr_mkt = Π (1 + r_mkt)` y `cash = Π (1 + rf)`, encadenados desde la primera sesión.
+  - Si a un mes del diario le falta la letra mensual, da error; si las versiones de CRSP de los dos ficheros no coinciden, avisa.
+
+  `load_french_monthly()` da `r_mkt` y `rf` mensuales (fecha = día 1 del mes; solo el primer bloque del fichero, sin el anual).
 - **Versión:** `df.attrs["version"]` guarda la línea del fichero que dice con qué base de datos de CRSP se creó. **French revisa el histórico en cada actualización** (CRSP corrige datos y la fuente de la letra cambió en 2024), así que una descarga futura puede dar cifras algo distintas. La validación de abajo es de la versión *202610 CRSP database* (descargada el 27 dic 2026).
 - **Caché:** `data/raw/french_factors_daily.zip` y `data/raw/french_factors_monthly.zip` (ignorados por git: no se redistribuyen); `refresh=True` los renueva. Si la descarga falla, se usa la caché.
 - **Lectura:** cabecera = primera línea con `Mkt-RF`; filas con fecha de 8 dígitos (diario) o 6 (mensual) hasta la siguiente cabecera; notas y pie ignorados. Un valor <= −99 (dato que falta en la notación de French) en `Mkt-RF` o `RF` da error.
@@ -63,26 +70,38 @@ se regeneran siempre a partir de `data/raw/`.
 ### Validación (versión 202610, 27 dic 2026)
 **Calendario:** del 1926-07-01 al 2026-10-30, 26 360 sesiones. Dos huecos de más de 5 días naturales: el cierre bancario de 1933 (del 3 al 15 de marzo) y el 11-S (del 10 al 17 de septiembre de 2001). **1158 sesiones en sábado**, desde el 1926-07-10 hasta el 1952-05-24 (la bolsa de Nueva York abría los sábados). Ningún domingo.
 
-**Diario encadenado por meses frente al fichero mensual** (1204 meses, de 1926-07 a 2026-10):
+#### Redondeo de RF diario y corrección
+**`RF` diario viene redondeado a 2 decimales en %** (solo toma los valores 0,00, 0,01, …, 0,06). Un tipo diario por debajo de 0,005 % (≈ 1,3 % anual) sale 0: hay 315 meses en los que el diario publicado es 0 todas las sesiones y la letra mensual no. El error no se compensa entre meses, y `r_mkt` lo hereda si se construye como (Mkt−RF) + RF publicado.
+
+La nota del fichero diario dice que *"the Tbill return is the simple daily rate that, over the number of trading days compounds to 1-month TBill rate"*. Por eso el tipo diario se reconstruye desde la letra mensual: `(1 + RF_mes)^(1/sesiones_del_mes) − 1`. Comprobación: redondeado a 2 decimales, el tipo reconstruido coincide con el publicado en el **99,09 % de las sesiones** (26 119 de 26 360). Los 12 meses que no coinciden se apartan exactamente 0,01 puntos por sesión:
+- 9 están en el borde del redondeo (el reconstruido sin redondear queda a menos de 0,0003 puntos de x,xx5): 1950-09, 1955-04, 1963-11, 1965-12, 1967-05, 2000-12, 2004-08, 2026-01 y 2026-07.
+- 1994-05 (0,0152 frente a 0,01 publicado) cuadraría con 22 sesiones en vez de 21.
+- 1968-06 y 1968-09 (0,0252 frente a 0,02) son meses de la crisis administrativa de 1968, con la bolsa cerrada los miércoles (17 sesiones); cuadran si French divide entre 18 o más días. No está verificado.
+
+**Antes y después** (diario encadenado por meses frente al fichero mensual, 1204 meses, de 1926-07 a 2026-10):
 | serie | dif. media | dif. media abs. | dif. máx. abs. | anualizada diario | anualizada mensual | dif. |
 |---|---|---|---|---|---|---|
-| `r_mkt` | −0,69 pb/mes | 4,7 pb | 40 pb (1931-09: −29,11 % frente a −28,71 %) | 10,25 % | 10,34 % | −9,3 pb/año |
-| `rf` | −0,78 pb/mes | 4,4 pb | 13 pb (1931-03: 0,00 % frente a 0,13 %) | 3,19 % | 3,29 % | −9,7 pb/año |
+| `r_mkt` con RF publicado (antes) | −0,69 pb/mes | 4,7 pb | 40,0 pb (1931-09) | 10,25 % | 10,34 % | −9,3 pb/año |
+| `r_mkt` con RF reconstruido (después) | +0,12 pb/mes | 1,4 pb | 37,9 pb (1931-09) | 10,35 % | 10,34 % | +1,1 pb/año |
+| `rf` publicado (antes) | −0,78 pb/mes | 4,4 pb | 13,0 pb (1931-03) | 3,19 % | 3,29 % | −9,7 pb/año |
+| `rf` reconstruido (después) | 0 | 0 | 0 | 3,29 % | 3,29 % | 0 |
 
-**`RF` diario viene redondeado a 2 decimales en %** (solo toma los valores 0,00, 0,01, …, 0,06). Un tipo diario por debajo de 0,005 % (≈ 1,3 % anual) sale 0: hay 315 meses en los que el diario es 0 todas las sesiones y el mensual no. El error no se compensa y cambia por épocas (diario encadenado − mensual, pb/año):
+`rf` reconstruido cuadra con la letra mensual por construcción, así que **no es una prueba**. La prueba es `r_mkt`, cuyo `Mkt−RF` sale del fichero diario: su diferencia anualizada pasa de −9,3 a +1,1 pb/año, y por décadas (pb/año) pasa de ir de −38 a +13 a ir de −0,9 a +3,7:
 
 | década | 1920s | 1930s | 1940s | 1950s | 1960s | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `rf` | −22,6 | −17,8 | −40,8 | −15,5 | −1,1 | −1,2 | −8,5 | −9,0 | −0,1 | −0,8 | +12,7 |
-| `r_mkt` | −21,9 | −17,2 | −37,7 | −14,6 | +1,9 | +0,1 | −6,4 | −7,8 | −1,0 | −0,8 | +12,5 |
+| `rf` publicado | −22,6 | −17,8 | −40,8 | −15,5 | −1,1 | −1,2 | −8,5 | −9,0 | −0,1 | −0,8 | +12,7 |
+| `r_mkt` antes | −21,9 | −17,2 | −37,7 | −14,6 | +1,9 | +0,1 | −6,4 | −7,8 | −1,0 | −0,8 | +12,5 |
+| `r_mkt` después | +0,8 | +0,9 | +3,7 | +1,2 | +3,6 | +1,6 | +2,6 | +1,3 | −0,9 | +0,1 | +0,3 |
 
-`r_mkt` hereda casi el mismo error porque se construye como (Mkt−RF) + RF. Solo 4 meses tienen una diferencia de `r_mkt` de más de 15 pb, y la de 1931-09 (40 pb) no se explica por el redondeo (como mucho ≈ 13 pb en un mes): probablemente porque el diario y el mensual salen de ficheros distintos de CRSP. No se corrige nada.
+Queda un residuo pequeño y casi siempre positivo (+1 a +4 pb/año en varias décadas), sin causa verificada. Meses con más de 15 pb de diferencia en `r_mkt`: 4 antes (1930-01, 1931-09, 1973-12 y 1989-05) y 3 después (1931-09: −37,9; 1973-12: +19,0; 1998-10: +17,2). **Septiembre de 1931 se aparta unos 40 pb del mensual con los dos tipos (−29,11 % o −29,09 % frente a −28,71 %), sin causa verificada.** El redondeo no lo explica (como mucho ≈ 13 pb en un mes); quizá el diario y el mensual salen de ficheros distintos de CRSP. No se corrige.
 
-**Frente a Yahoo** (rentabilidades mensuales con cierres de fin de mes):
-| serie | periodo | meses | correlación | anualizada French | anualizada Yahoo | dif. |
+#### Frente a Yahoo
+Rentabilidades mensuales con cierres de fin de mes; antes = con RF publicado, después = con RF reconstruido:
+| serie | periodo | meses | correlación (antes → después) | anualizada French (antes → después) | anualizada Yahoo | dif. después |
 |---|---|---|---|---|---|---|
-| `^GSPC` (S&P 500 sin dividendos) | 1928-01 – 2026-10 | 1186 | 0,989 | 10,00 % | 6,33 % | +3,67 pp/año |
-| `^SP500TR` (S&P 500 con dividendos) | 1988-02 – 2026-10 | 465 | 0,989 | 11,44 % | 11,42 % | +0,02 pp/año |
+| `^GSPC` (S&P 500 sin dividendos) | 1928-01 – 2026-10 | 1186 | 0,9894 → 0,9894 | 10,00 % → 10,10 % | 6,33 % | +3,77 pp/año |
+| `^SP500TR` (S&P 500 con dividendos) | 1988-02 – 2026-10 | 465 | 0,9886 → 0,9888 | 11,44 % → 11,45 % | 11,42 % | +0,03 pp/año |
 
 French supera a `^GSPC` por los dividendos y queda casi igual que `^SP500TR`. La correlación no llega a 0,99 porque no es el mismo índice: French es todo el mercado (con pequeñas empresas y NASDAQ) y el S&P 500 son grandes empresas. Los meses que más se separan son los de la burbuja de 1999–2000 y algunos de 1930–1933 y 1955. Con `^GSPC` en el mismo periodo que `^SP500TR` la correlación es la misma (0,988), así que no es un problema de los datos de Yahoo.
 
@@ -96,7 +115,8 @@ French supera a `^GSPC` por los dividendos y queda casi igual que `^SP500TR`. La
 En 1929 y 1987 French cae menos que el S&P 500 (todo el mercado, con NASDAQ, frente a grandes empresas); en 2020 coinciden.
 
 ### Limitaciones
-- **Redondeo de `RF` diario** (arriba): el efectivo construido con `cash` rinde de media 9,7 pb/año menos que la letra mensual en toda la serie, y hasta 41 pb/año menos en los años 40. `tr_mkt` lleva casi el mismo error.
+- **El tipo diario es reconstruido**, no observado: reparte la letra mensual por igual entre las sesiones del mes (compuesto), como dice la nota del fichero. Dentro de un mes no recoge cambios de tipo. Con el `RF` publicado, el efectivo rendía 9,7 pb/año menos que la letra en toda la serie, y hasta 41 pb/año menos en los años 40.
+- **Residuo de `r_mkt`** frente al mensual: +1,1 pb/año en toda la serie y septiembre de 1931 (≈ 40 pb), sin causa verificada.
 - **Sesiones en sábado hasta 1952:** la "primera sesión del mes" puede caer en sábado.
 - **En USD, sin costes ni impuestos**, y con el sesgo de supervivencia del mercado de EE. UU.
 

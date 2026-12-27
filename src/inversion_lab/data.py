@@ -551,12 +551,46 @@ def read_french_csv(text: str, date_digits: int) -> pd.DataFrame:
     return df
 
 
-def french_daily(raw: pd.DataFrame) -> pd.DataFrame:
-    """r_mkt = (Mkt−RF) + RF, rf, tr_mkt = Π (1 + r_mkt) y cash = Π (1 + rf), desde la primera sesión."""
-    df = pd.DataFrame({"r_mkt": raw["Mkt-RF"] + raw["RF"], "rf": raw["RF"]})
+def _crsp_vintage(version: str | None) -> str | None:
+    """AAAAMM de la base de datos de CRSP en la línea de versión ("... using the 202610 CRSP database")."""
+    m = re.search(r"(\d{6})\s+CRSP", version or "")
+    return m.group(1) if m else None
+
+
+def french_daily(raw: pd.DataFrame, raw_monthly: pd.DataFrame) -> pd.DataFrame:
+    """Serie diaria con el tipo de la letra reconstruido desde el fichero mensual.
+
+    raw y raw_monthly: salida de read_french_csv del diario (8 dígitos) y del mensual (6).
+
+    El RF diario publicado viene redondeado a 2 decimales en %: por debajo de ≈1,3 % anual
+    sale 0,00 y el efectivo pierde hasta ≈40 pb/año en algunas décadas. Según la nota del
+    fichero, RF diario es el tipo simple que, compuesto en las sesiones del mes, da la letra a
+    1 mes; así que se reconstruye sin redondear:
+        rf_rec = (1 + RF_mes) ** (1 / sesiones_del_mes) − 1
+    Columnas: r_mkt = (Mkt−RF) + rf_rec, rf = rf_rec, rf_publicado (el RF del fichero diario),
+    tr_mkt = Π (1 + r_mkt) y cash = Π (1 + rf), desde la primera sesión.
+
+    Si a un mes del diario le falta la letra mensual: ValueError. Si las versiones de CRSP de
+    los dos ficheros no coinciden: aviso.
+    """
+    mes = raw.index.to_period("M")
+    rf_mes = raw_monthly["RF"].copy()
+    rf_mes.index = rf_mes.index.to_period("M")
+    faltan = mes.unique().difference(rf_mes.index)
+    if len(faltan):
+        raise ValueError(f"Meses del diario sin letra mensual: {[str(p) for p in faltan[:5]]}")
+    v_d, v_m = _crsp_vintage(raw.attrs.get("version")), _crsp_vintage(raw_monthly.attrs.get("version"))
+    if v_d is None or v_d != v_m:
+        log.warning("Versiones de CRSP distintas o desconocidas: diario %s, mensual %s", v_d, v_m)
+
+    sesiones = pd.Series(1, index=raw.index).groupby(mes).transform("size").to_numpy()
+    rf_rec = (1 + rf_mes.reindex(mes).to_numpy()) ** (1 / sesiones) - 1
+    df = pd.DataFrame({"r_mkt": raw["Mkt-RF"].to_numpy() + rf_rec, "rf": rf_rec,
+                       "rf_publicado": raw["RF"].to_numpy()}, index=raw.index)
     df["tr_mkt"] = (1 + df["r_mkt"]).cumprod()
     df["cash"] = (1 + df["rf"]).cumprod()
     df.attrs["version"] = raw.attrs.get("version")
+    df.attrs["version_mensual"] = raw_monthly.attrs.get("version")
     return df
 
 
@@ -570,10 +604,15 @@ def french_monthly(raw: pd.DataFrame) -> pd.DataFrame:
 def load_french_daily(refresh: bool = False, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
     """Mercado de EE. UU. (con dividendos) y letra a 1 mes de French, diario desde 1926-07-01.
 
-    Columnas r_mkt, rf, tr_mkt y cash (ver `french_daily`); la versión de CRSP en df.attrs["version"].
+    Carga los dos ficheros, el diario y el mensual: el RF diario publicado está redondeado a
+    2 decimales en % y pierde casi toda la letra cuando los tipos son bajos, así que el tipo
+    diario se reconstruye desde la letra mensual (ver `french_daily`). Mkt−RF sale del diario.
+    Columnas r_mkt, rf, rf_publicado, tr_mkt y cash; la versión de CRSP en df.attrs["version"].
     """
     path = get_french_zip(FRENCH_DAILY_URL, "french_factors_daily.zip", refresh, raw_dir)
-    return french_daily(read_french_csv(french_csv_text(path), 8))
+    path_m = get_french_zip(FRENCH_MONTHLY_URL, "french_factors_monthly.zip", refresh, raw_dir)
+    return french_daily(read_french_csv(french_csv_text(path), 8),
+                        read_french_csv(french_csv_text(path_m), 6))
 
 
 def load_french_monthly(refresh: bool = False, raw_dir: Path = RAW_DIR) -> pd.DataFrame:

@@ -54,15 +54,87 @@ def test_porcentaje_a_tanto_por_uno():
 
 
 def test_suma_mercado_e_indices_acumulados():
-    df = french_daily(read_french_csv(DIARIO, 8))
-    r = np.array([0.10 + 0.009, 0.45 + 0.009, -1.20 + 0.010]) / 100
-    rf = np.array([0.009, 0.009, 0.010]) / 100
+    # julio de 1926: 3 sesiones en DIARIO y letra mensual del 0,22 % en MENSUAL
+    df = french_daily(read_french_csv(DIARIO, 8), read_french_csv(MENSUAL, 6))
+    rf_rec = 1.0022 ** (1 / 3) - 1
+    rf = np.full(3, rf_rec)
+    r = np.array([0.10, 0.45, -1.20]) / 100 + rf_rec
     assert df["r_mkt"].tolist() == pytest.approx(r.tolist(), rel=1e-12)
     assert df["rf"].tolist() == pytest.approx(rf.tolist(), rel=1e-12)
     assert df["tr_mkt"].tolist() == pytest.approx(np.cumprod(1 + r).tolist(), rel=1e-12)
     assert df["cash"].tolist() == pytest.approx(np.cumprod(1 + rf).tolist(), rel=1e-12)
-    assert list(df.columns) == ["r_mkt", "rf", "tr_mkt", "cash"]
+    assert list(df.columns) == ["r_mkt", "rf", "rf_publicado", "tr_mkt", "cash"]
     assert df.attrs["version"] == VERSION
+
+
+# --- Tipo diario reconstruido desde la letra mensual ---------------------------
+
+def _diario(filas, version=VERSION):
+    """CSV diario inventado: filas = [(AAAAMMDD, Mkt-RF %, RF %)]."""
+    cuerpo = "\n".join(f"{f},  {m:.2f},   0.00,   0.00,  {rf:.2f}" for f, m, rf in filas)
+    return f"{version}\nnota\n\n,Mkt-RF,SMB,HML,RF\n{cuerpo}\n\nCopyright\n"
+
+
+def _mensual(filas, version="This file was created using the 209912 CRSP database."):
+    """CSV mensual inventado: filas = [(AAAAMM, RF %)]."""
+    cuerpo = "\n".join(f"{f},   0.00,   0.00,   0.00,  {rf:.2f}" for f, rf in filas)
+    return f"{version}\n\n,Mkt-RF,SMB,HML,RF\n{cuerpo}\n\n Annual Factors\n,Mkt-RF,SMB,HML,RF\n  1950, 1.0, 1.0, 1.0, 9.99\n"
+
+
+DOS_MESES = [(19500901, 0.50, 0.01), (19500905, -0.30, 0.01), (19500906, 0.20, 0.01),
+             (19501002, 1.00, 0.00), (19501003, -0.40, 0.00)]
+
+
+def _dos_meses(rf_sep=0.21, rf_oct=0.03, **kw):
+    return french_daily(read_french_csv(_diario(DOS_MESES), 8),
+                        read_french_csv(_mensual([(195009, rf_sep), (195010, rf_oct)], **kw), 6))
+
+
+def test_rf_encadenado_en_el_mes_da_la_letra_mensual_exacta():
+    df = _dos_meses()
+    por_mes = (1 + df["rf"]).groupby(df.index.to_period("M")).prod() - 1
+    assert por_mes.tolist() == pytest.approx([0.0021, 0.0003], rel=1e-12)
+    assert df["cash"].iloc[-1] == pytest.approx(1.0021 * 1.0003, rel=1e-12)
+
+
+def test_letra_pequena_con_rf_publicado_cero_ya_no_da_cero():
+    df = _dos_meses()
+    octubre = df.loc["1950-10"]
+    assert (octubre["rf_publicado"] == 0).all()
+    assert octubre["rf"].tolist() == pytest.approx([1.0003 ** 0.5 - 1] * 2, rel=1e-12)
+    assert (octubre["rf"] > 0).all()
+
+
+def test_r_mkt_usa_el_tipo_reconstruido():
+    df = _dos_meses()
+    mkt_rf = np.array([0.50, -0.30, 0.20, 1.00, -0.40]) / 100
+    assert df["r_mkt"].to_numpy() == pytest.approx(mkt_rf + df["rf"].to_numpy(), rel=1e-12)
+    assert df["r_mkt"].iloc[3] == pytest.approx(0.0100 + (1.0003 ** 0.5 - 1), rel=1e-12)
+    assert df["tr_mkt"].iloc[-1] == pytest.approx(np.prod(1 + mkt_rf + df["rf"].to_numpy()), rel=1e-12)
+
+
+def test_rf_publicado_se_conserva():
+    df = _dos_meses()
+    assert df["rf_publicado"].tolist() == pytest.approx([0.0001] * 3 + [0.0] * 2)
+
+
+def test_mes_sin_letra_mensual_da_error():
+    with pytest.raises(ValueError, match="sin letra mensual"):
+        french_daily(read_french_csv(_diario(DOS_MESES), 8),
+                     read_french_csv(_mensual([(195009, 0.21)]), 6))
+
+
+def test_versiones_de_crsp_distintas_avisan(caplog):
+    with caplog.at_level(logging.WARNING):
+        _dos_meses(version="This file was created using the 209911 CRSP database.")
+    assert "Versiones de CRSP" in caplog.text
+
+
+def test_misma_version_con_otra_redaccion_no_avisa(caplog):
+    # El diario dice "created by ... using the 209912 CRSP" y el mensual "created using the 209912 CRSP".
+    with caplog.at_level(logging.WARNING):
+        _dos_meses()
+    assert "Versiones de CRSP" not in caplog.text
 
 
 def test_mensual_sin_el_bloque_anual():
@@ -124,11 +196,29 @@ def _zip(path, texto, nombre="F-F_Research_Data_Factors_daily.CSV"):
         z.writestr(nombre, texto)
 
 
+def _zips(path):
+    """Caché con los dos ficheros: load_french_daily necesita el diario y el mensual."""
+    _zip(path / "french_factors_daily.zip", DIARIO)
+    _zip(path / "french_factors_monthly.zip", MENSUAL, "F-F_Research_Data_Factors.CSV")
+
+
 def test_load_daily_lee_la_cache(tmp_path, monkeypatch):
-    _zip(tmp_path / "french_factors_daily.zip", DIARIO)
+    _zips(tmp_path)
     monkeypatch.setattr(D.requests, "get", lambda *a, **k: pytest.fail("no debe ir a la red"))
     df = D.load_french_daily(raw_dir=tmp_path)
     assert len(df) == 3 and df.attrs["version"] == VERSION
+    assert df["rf"].tolist() == pytest.approx([1.0022 ** (1 / 3) - 1] * 3, rel=1e-12)
+
+
+def test_load_daily_sin_mensual_en_cache_va_a_la_red(tmp_path, monkeypatch):
+    _zip(tmp_path / "french_factors_daily.zip", DIARIO)
+
+    def sin_red(*a, **k):
+        raise ConnectionError("sin red")
+
+    monkeypatch.setattr(D.requests, "get", sin_red)
+    with pytest.raises(RuntimeError, match="F-F_Research_Data_Factors_CSV"):
+        D.load_french_daily(raw_dir=tmp_path)
 
 
 def test_load_monthly_lee_la_cache(tmp_path, monkeypatch):
@@ -138,7 +228,7 @@ def test_load_monthly_lee_la_cache(tmp_path, monkeypatch):
 
 
 def test_refresh_sin_red_usa_la_cache_y_avisa(tmp_path, monkeypatch, caplog):
-    _zip(tmp_path / "french_factors_daily.zip", DIARIO)
+    _zips(tmp_path)
 
     def sin_red(*a, **k):
         raise ConnectionError("sin red")

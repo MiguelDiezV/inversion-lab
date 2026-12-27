@@ -3,7 +3,8 @@
 Uso (desde la raíz de inversion-lab):  python scripts/validar_french.py [--refresh]
 
 1. Calendario: versión, primera y última fecha, sesiones, huecos de más de 5 días naturales, sábados.
-2. Diario encadenado por meses frente al fichero mensual (r_mkt y rf).
+2. Diario encadenado por meses frente al fichero mensual (r_mkt y rf), con el RF diario
+   publicado (antes) y con el reconstruido desde la letra mensual (después).
 3. Mercado de French frente a ^GSPC (desde 1928) y ^SP500TR (desde 1988), mensual.
 4. r_mkt en tres días extremos, junto a ^GSPC.
 
@@ -48,40 +49,57 @@ def calendario(d: pd.DataFrame) -> None:
 
 
 def encadenado(d: pd.DataFrame, m: pd.DataFrame) -> None:
+    """Antes (RF diario publicado) y después (RF reconstruido desde la letra mensual).
+
+    rf reconstruido cuadra con el mensual por construcción: no es una prueba. La prueba es r_mkt,
+    porque Mkt−RF sale del fichero diario y solo se le suma el tipo reconstruido.
+    """
     print("## 2. Diario encadenado por meses frente al fichero mensual")
     print("| serie | meses | dif. media (pb) | dif. media abs. (pb) | dif. máx. abs. (pb) | mes | "
           "anualizada diario | anualizada mensual | dif. (pb/año) |")
     print("|---|---|---|---|---|---|---|---|---|")
+    series = {
+        "r_mkt con RF publicado (antes)": ("r_mkt", d["r_mkt"] - d["rf"] + d["rf_publicado"]),
+        "r_mkt con RF reconstruido (después)": ("r_mkt", d["r_mkt"]),
+        "rf publicado (antes)": ("rf", d["rf_publicado"]),
+        "rf reconstruido (después, por construcción)": ("rf", d["rf"]),
+    }
     difs = {}
-    for col in ("r_mkt", "rf"):
-        cadena = (1 + d[col]).groupby(d.index.to_period("M")).prod() - 1
+    for nombre, (col, diaria) in series.items():
+        cadena = (1 + diaria).groupby(d.index.to_period("M")).prod() - 1
         mensual = m[col].copy()
         mensual.index = mensual.index.to_period("M")
         comun = cadena.index.intersection(mensual.index)
         dif = cadena[comun] - mensual[comun]
-        difs[col] = dif
+        difs[nombre] = dif
         i_max = dif.abs().idxmax()
         a_d, a_m = anualizada(cadena[comun]), anualizada(mensual[comun])
-        print(f"| {col} | {len(comun)} ({comun[0]}–{comun[-1]}) | {dif.mean() * 1e4:+.2f} | "
+        print(f"| {nombre} | {len(comun)} ({comun[0]}–{comun[-1]}) | {dif.mean() * 1e4:+.2f} | "
               f"{dif.abs().mean() * 1e4:.2f} | {dif.abs().max() * 1e4:.1f} | {i_max} "
               f"({cadena[i_max]:+.4%} vs {mensual[i_max]:+.4%}) | {a_d:.4%} | {a_m:.4%} | "
               f"{(a_d - a_m) * 1e4:+.1f} |")
     print()
-    print("RF diario redondeado a 2 decimales (en %): valores distintos =",
-          sorted(np.round(d["rf"].unique() * 100, 4).tolist()))
-    cero = (d["rf"].groupby(d.index.to_period("M")).max() == 0)
+    print("RF diario publicado, redondeado a 2 decimales (en %): valores distintos =",
+          sorted(np.round(d["rf_publicado"].unique() * 100, 4).tolist()))
+    cero = (d["rf_publicado"].groupby(d.index.to_period("M")).max() == 0)
     mensual_rf = m["rf"].copy()
     mensual_rf.index = mensual_rf.index.to_period("M")
-    print(f"Meses con rf diario = 0 todos los días y rf mensual > 0: "
+    print(f"Meses con rf publicado = 0 todos los días y rf mensual > 0: "
           f"{int((cero & (mensual_rf.reindex(cero.index) > 0)).sum())}")
-    print(f"Meses con |dif. r_mkt| > 15 pb: {int((difs['r_mkt'].abs() > 15e-4).sum())}")
+    for nombre in ("r_mkt con RF publicado (antes)", "r_mkt con RF reconstruido (después)"):
+        grandes = difs[nombre][difs[nombre].abs() > 15e-4]
+        print(f"Meses con |dif.| > 15 pb, {nombre}: {len(grandes)} "
+              f"({', '.join(f'{p} {v * 1e4:+.1f}' for p, v in grandes.items())})")
     print()
     print("Diferencia media por década (diario encadenado − mensual, pb/año ≈ media mensual × 12):")
-    print("| década | rf | r_mkt |")
-    print("|---|---|---|")
-    for dec, grupo in difs["rf"].groupby((difs["rf"].index.year // 10) * 10):
-        mkt = difs["r_mkt"][grupo.index]
-        print(f"| {dec}s | {grupo.mean() * 12e4:+.1f} | {mkt.mean() * 12e4:+.1f} |")
+    print("| década | rf publicado | r_mkt antes | r_mkt después |")
+    print("|---|---|---|---|")
+    rf_pub = difs["rf publicado (antes)"]
+    for dec, grupo in rf_pub.groupby((rf_pub.index.year // 10) * 10):
+        antes = difs["r_mkt con RF publicado (antes)"][grupo.index]
+        despues = difs["r_mkt con RF reconstruido (después)"][grupo.index]
+        print(f"| {dec}s | {grupo.mean() * 12e4:+.1f} | {antes.mean() * 12e4:+.1f} | "
+              f"{despues.mean() * 12e4:+.1f} |")
     print()
 
 
