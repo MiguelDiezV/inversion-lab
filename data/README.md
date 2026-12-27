@@ -4,12 +4,37 @@
 | dato | fuente principal | alternativa | notas |
 |---|---|---|---|
 | Precios de ETFs y Bitcoin | Yahoo Finance vía `yfinance` (cierre ajustado: incluye dividendos y splits) | Stooq (CSV diario) | En nov-2026 Stooq responde con un reto JavaScript anti-bots y no sirve para descargas automáticas. El código lo intenta igualmente y, si falla, usa la caché de `data/raw/`. |
-| EUR/USD (USD por 1 EUR) | Yahoo `EURUSD=X` (desde dic-2003) | FRED `DEXUSEU` (desde 1999, sin clave) | Se combinan: Yahoo por defecto; FRED antes de 2003 y cuando Yahoo se desvía > 2 % de FRED (15 ticks erróneos de Yahoo corregidos). |
+| EUR/USD (USD por 1 EUR) | FRED `DEXUSEU` (desde 1999, sin clave): cambio de mediodía en Nueva York del mismo día | Yahoo `EURUSD=X` (desde dic-2003), solo después del último dato de FRED | Ver "Tipo de cambio EUR/USD" más abajo. Hasta el 27 dic 2026 la fuente principal era Yahoo. |
 
 Los ficheros brutos se guardan en `data/raw/<ticker>.csv` (columnas `date, close, source`) y se reutilizan
 salvo que se ejecute `python scripts/fase1_datos.py --refresh`. **No se incluyen en el repositorio** (los precios de Yahoo no se redistribuyen):
 la primera ejecución de `scripts/fase1_datos.py` los descarga. Los datos procesados (`data/processed/`)
 se regeneran siempre a partir de `data/raw/`.
+
+## Tipo de cambio EUR/USD (USD por 1 EUR)
+**Desde el 27 dic 2026 (rama `divisa-fred`), FRED es la fuente principal en todo el periodo** (`combine_fx`):
+- Hasta el último dato de FRED: su valor. En sus festivos (fechas con dato de Yahoo y sin FRED; 234 hasta dic-2026), su último valor.
+- Después del último dato de FRED: Yahoo de la sesión siguiente (d+1), que es el cambio de d (ver abajo); en la última fecha, el último dato de Yahoo. En dic-2026 son 3 sesiones (del 7 al 9 de diciembre; FRED acaba el día 4).
+- Antes del primer dato de FRED, Yahoo del mismo día (con los datos actuales no ocurre: Yahoo empieza en 2003).
+- En los tramos con Yahoo, un valor que se aleje más de un 2 % del FRED más cercano se descarta y se arrastra el anterior.
+- Si falta una de las dos fuentes entera, se usa la otra.
+
+**Por qué.** Antes la fuente principal era Yahoo, con FRED antes de dic-2003 y donde Yahoo se desviaba más de un 2 % (15 ticks erróneos). Comparando las dos series:
+
+| años | n (media anual) | media \|ln Yahoo[d] − ln FRED[d]\| | media \|ln Yahoo[d] − ln FRED[d−1]\| | correlación de las variaciones diarias con FRED[d] / FRED[d−1] |
+|---|---|---|---|---|
+| 2004–2009 | 248 | 11–43 pb | 32–92 pb | 0,44–0,87 / −0,13–0,02 |
+| 2010 | 250 | 36 pb | 44 pb | 0,53 / 0,40 |
+| 2011–2026 | 249 | 22–54 pb | 9–25 pb | 0,04–0,33 / 0,63–0,86 |
+
+Desde agosto de 2010 (el cambio se ve entre el 4 y el 6 de agosto), el valor que Yahoo fecha en d es, en la práctica, el de d−1: el precio de un ETF del día d se dividía por el cambio de la víspera y la serie diaria en euros ganaba ruido. FRED se elige porque su hora está documentada (*noon buying rates in New York*, publicación H.10 de la Reserva Federal), no por el efecto en ningún resultado. Antes de 2010 Yahoo y FRED tampoco coinciden (11–43 pb de media) porque se toman a horas distintas; el cambio de fuente mueve el tipo una media del 0,18 % en 2003–2010 y del 0,33 % desde agosto de 2010.
+
+**Efecto en los datos procesados:** `precios_usd.csv` no cambia (salvo el redondeo de la caché, abajo); `precios_eur.csv` cambia solo por el divisor: `precios_eur = precios_usd / eurusd` exacto antes y después.
+
+### Limitaciones
+- **Festivos de FRED con mercado abierto** (Columbus Day, Veterans Day…): el cambio no se mueve ese día y el movimiento del euro se acumula en la sesión siguiente. Por ejemplo, World en EUR sube un 15,1 % el 13 oct 2008 (festivo de FRED), solo por la parte en USD.
+- **Cola con Yahoo:** depende de que Yahoo siga desfasado un día. Son pocas sesiones al final de la serie.
+- **Redondeo de la caché:** `data/raw/` guarda 6 decimales. Unos `data/processed/` generados en la misma ejecución que descarga (con precisión completa) difieren de los regenerados desde la caché en hasta 1,1 × 10⁻⁷ relativo. Así estaban los datos de antes del 27 dic 2026.
 
 ## S&P 500 de Robert Shiller (1871–hoy, mensual, USD)
 - **Fuente:** `ie_data.xls`, hoja "Data", de [shillerdata.com](https://shillerdata.com/) (datos de *Irrational Exuberance*).

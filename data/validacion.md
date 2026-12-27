@@ -2,17 +2,17 @@
 
 Generado por `scripts/fase1_datos.py`. Precios en EUR, días laborables, festivos rellenados hacia delante (máx. 5 días).
 
-Tipo de cambio: {'fx_ticks_corregidos_con_fred': 15, 'fx_dias_solo_fred': 1265, 'fx_fuente': 'yahoo (corregido y completado con FRED)'}
+Tipo de cambio: {'fx_fuente': 'fred (Yahoo de la sesión siguiente después del último dato de FRED)', 'fx_ultimo_fred': '2026-12-04', 'fx_dias_festivo_fred_arrastrado': 234, 'fx_dias_yahoo_antes_de_fred': 0, 'fx_dias_yahoo_cola': 3, 'fx_ticks_yahoo_descartados': 0}
 
 | serie | inicio | fin | observaciones | fechas_duplicadas | fines_de_semana | huecos | hueco_max_dias | precios_no_positivos | saltos | max_dias_precio_repetido |
 |---|---|---|---|---|---|---|---|---|---|---|
-| world | 2001-08-28 | 2026-12-09 | 6597 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| world | 2001-08-28 | 2026-12-09 | 6597 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | em | 2003-04-14 | 2026-12-09 | 6173 | 0 | 0 | 0 | 0 | 0 | 3 | 1 |
 | btc | 2014-09-17 | 2026-12-09 | 3191 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | sp500 | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | europa | 2000-07-28 | 2026-12-09 | 6879 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| japon | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| pacifico | 2001-10-26 | 2026-12-09 | 6554 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| japon | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| pacifico | 2001-10-26 | 2026-12-09 | 6554 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | small_us | 2000-05-26 | 2026-12-09 | 6924 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | value_us | 2000-05-26 | 2026-12-09 | 6924 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | calidad | 2013-07-18 | 2026-12-09 | 3495 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
@@ -20,33 +20,37 @@ Tipo de cambio: {'fx_ticks_corregidos_con_fred': 15, 'fx_dias_solo_fred': 1265, 
 | dividendos | 2003-11-07 | 2026-12-09 | 6024 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | tecnologia | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | salud | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| financiero | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 5 | 1 |
+| financiero | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 5 | 2 |
 | consumo_basico | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| energia | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 3 | 1 |
-| industrial | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| energia | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 4 | 1 |
+| industrial | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
 | inmobiliario | 2004-09-29 | 2026-12-09 | 5791 | 0 | 0 | 0 | 0 | 0 | 5 | 1 |
 | eurusd | 1999-01-04 | 2026-12-09 | 7288 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
 
 Saltos diarios por encima del umbral (15 % ETFs, 30 % Bitcoin, 5 % EUR/USD):
 
-- em: 2008-10-13 → +20.8%
-- em: 2008-10-15 → -15.1%
-- em: 2008-10-28 → +20.8%
-- btc: 2020-03-12 → -36.9%
+- world: 2008-10-13 → +15.1%
+- em: 2008-10-13 → +22.8%
+- em: 2008-10-15 → -15.6%
+- em: 2008-10-28 → +20.6%
+- btc: 2020-03-12 → -36.0%
+- japon: 2008-10-13 → +15.8%
+- pacifico: 2008-10-13 → +16.6%
 - tecnologia: 2001-01-03 → +16.0%
-- financiero: 2008-10-28 → +15.6%
-- financiero: 2008-12-01 → -16.0%
-- financiero: 2009-01-20 → -15.2%
-- financiero: 2009-03-23 → +16.1%
-- financiero: 2009-04-09 → +16.4%
-- energia: 2008-10-28 → +15.1%
-- energia: 2020-03-09 → -21.3%
-- energia: 2020-03-24 → +15.3%
-- inmobiliario: 2008-10-28 → +15.5%
-- inmobiliario: 2008-12-01 → -18.9%
-- inmobiliario: 2008-12-11 → -16.3%
-- inmobiliario: 2009-03-23 → +15.8%
-- inmobiliario: 2020-03-16 → -17.5%
+- financiero: 2008-10-28 → +15.4%
+- financiero: 2008-12-01 → -16.3%
+- financiero: 2009-01-21 → +15.4%
+- financiero: 2009-03-23 → +16.4%
+- financiero: 2009-04-09 → +16.8%
+- energia: 2008-10-13 → +16.5%
+- energia: 2020-03-09 → -20.8%
+- energia: 2020-03-24 → +15.7%
+- energia: 2020-11-09 → +15.0%
+- inmobiliario: 2008-10-28 → +15.4%
+- inmobiliario: 2008-12-01 → -19.1%
+- inmobiliario: 2008-12-11 → -16.0%
+- inmobiliario: 2009-03-23 → +16.2%
+- inmobiliario: 2020-03-16 → -18.3%
 
 ## Tabla de proxies
 
