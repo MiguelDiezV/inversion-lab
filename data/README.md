@@ -49,6 +49,57 @@ se regeneran siempre a partir de `data/raw/`.
 - **Salto de −8,5 pb en el empalme:** desde oct-2019 el EONIA se calculaba como €STR + 8,5 pb, así que el 2019-09-30 → 2019-10-01 el tipo baja de −0,451 % a −0,549 % sin que cambie el mercado.
 - Es un tipo interbancario: un ahorrador no lo cobra tal cual (cuentas remuneradas y monetarios van por debajo, por comisiones o por tipos de cuenta) y la remuneración tributa. Es una cota alta de lo que rinde el efectivo de verdad.
 
+## Mercado de EE. UU. y letra a 1 mes de Kenneth French (diario desde 1926-07-01, USD)
+- **Fuente:** biblioteca de datos de [Kenneth French](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), factores Fama/French de 3 factores:
+  - diario: `https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip`
+  - mensual (solo para validar): `https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip`
+- **Qué contiene:** `Mkt-RF` es la rentabilidad del mercado de EE. UU. (todas las acciones de CRSP en NYSE, AMEX y NASDAQ, ponderadas por capitalización, **con dividendos reinvertidos**) menos `RF`, la letra del Tesoro a 1 mes. La letra viene de **Ibbotson Associates hasta mayo de 2024 y del ICE BofA US 1-Month Treasury Bill Index desde junio de 2024**. En el diario, `RF` es el tipo diario simple que, compuesto sobre las sesiones del mes, da el de la letra a 1 mes. Los datos vienen en %.
+- **Columnas de `load_french_daily()`:** `r_mkt = (Mkt−RF) + RF`, `rf`, `tr_mkt = Π (1 + r_mkt)` y `cash = Π (1 + rf)`, en tanto por uno y encadenados desde la primera sesión. `load_french_monthly()` da `r_mkt` y `rf` mensuales (fecha = día 1 del mes; solo el primer bloque del fichero, sin el anual).
+- **Versión:** `df.attrs["version"]` guarda la línea del fichero que dice con qué base de datos de CRSP se creó. **French revisa el histórico en cada actualización** (CRSP corrige datos y la fuente de la letra cambió en 2024), así que una descarga futura puede dar cifras algo distintas. La validación de abajo es de la versión *202610 CRSP database* (descargada el 27 dic 2026).
+- **Caché:** `data/raw/french_factors_daily.zip` y `data/raw/french_factors_monthly.zip` (ignorados por git: no se redistribuyen); `refresh=True` los renueva. Si la descarga falla, se usa la caché.
+- **Lectura:** cabecera = primera línea con `Mkt-RF`; filas con fecha de 8 dígitos (diario) o 6 (mensual) hasta la siguiente cabecera; notas y pie ignorados. Un valor <= −99 (dato que falta en la notación de French) en `Mkt-RF` o `RF` da error.
+- **Validación:** `python scripts/validar_french.py`.
+
+### Validación (versión 202610, 27 dic 2026)
+**Calendario:** del 1926-07-01 al 2026-10-30, 26 360 sesiones. Dos huecos de más de 5 días naturales: el cierre bancario de 1933 (del 3 al 15 de marzo) y el 11-S (del 10 al 17 de septiembre de 2001). **1158 sesiones en sábado**, desde el 1926-07-10 hasta el 1952-05-24 (la bolsa de Nueva York abría los sábados). Ningún domingo.
+
+**Diario encadenado por meses frente al fichero mensual** (1204 meses, de 1926-07 a 2026-10):
+| serie | dif. media | dif. media abs. | dif. máx. abs. | anualizada diario | anualizada mensual | dif. |
+|---|---|---|---|---|---|---|
+| `r_mkt` | −0,69 pb/mes | 4,7 pb | 40 pb (1931-09: −29,11 % frente a −28,71 %) | 10,25 % | 10,34 % | −9,3 pb/año |
+| `rf` | −0,78 pb/mes | 4,4 pb | 13 pb (1931-03: 0,00 % frente a 0,13 %) | 3,19 % | 3,29 % | −9,7 pb/año |
+
+**`RF` diario viene redondeado a 2 decimales en %** (solo toma los valores 0,00, 0,01, …, 0,06). Un tipo diario por debajo de 0,005 % (≈ 1,3 % anual) sale 0: hay 315 meses en los que el diario es 0 todas las sesiones y el mensual no. El error no se compensa y cambia por épocas (diario encadenado − mensual, pb/año):
+
+| década | 1920s | 1930s | 1940s | 1950s | 1960s | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `rf` | −22,6 | −17,8 | −40,8 | −15,5 | −1,1 | −1,2 | −8,5 | −9,0 | −0,1 | −0,8 | +12,7 |
+| `r_mkt` | −21,9 | −17,2 | −37,7 | −14,6 | +1,9 | +0,1 | −6,4 | −7,8 | −1,0 | −0,8 | +12,5 |
+
+`r_mkt` hereda casi el mismo error porque se construye como (Mkt−RF) + RF. Solo 4 meses tienen una diferencia de `r_mkt` de más de 15 pb, y la de 1931-09 (40 pb) no se explica por el redondeo (como mucho ≈ 13 pb en un mes): probablemente porque el diario y el mensual salen de ficheros distintos de CRSP. No se corrige nada.
+
+**Frente a Yahoo** (rentabilidades mensuales con cierres de fin de mes):
+| serie | periodo | meses | correlación | anualizada French | anualizada Yahoo | dif. |
+|---|---|---|---|---|---|---|
+| `^GSPC` (S&P 500 sin dividendos) | 1928-01 – 2026-10 | 1186 | 0,989 | 10,00 % | 6,33 % | +3,67 pp/año |
+| `^SP500TR` (S&P 500 con dividendos) | 1988-02 – 2026-10 | 465 | 0,989 | 11,44 % | 11,42 % | +0,02 pp/año |
+
+French supera a `^GSPC` por los dividendos y queda casi igual que `^SP500TR`. La correlación no llega a 0,99 porque no es el mismo índice: French es todo el mercado (con pequeñas empresas y NASDAQ) y el S&P 500 son grandes empresas. Los meses que más se separan son los de la burbuja de 1999–2000 y algunos de 1930–1933 y 1955. Con `^GSPC` en el mismo periodo que `^SP500TR` la correlación es la misma (0,988), así que no es un problema de los datos de Yahoo.
+
+**Días extremos** (`r_mkt` de French frente a `^GSPC`, precio):
+| día | French | `^GSPC` |
+|---|---|---|
+| 1929-10-28 | −11,23 % | −12,94 % |
+| 1987-10-19 | −17,41 % | −20,47 % |
+| 2020-03-16 | −11,99 % | −11,98 % |
+
+En 1929 y 1987 French cae menos que el S&P 500 (todo el mercado, con NASDAQ, frente a grandes empresas); en 2020 coinciden.
+
+### Limitaciones
+- **Redondeo de `RF` diario** (arriba): el efectivo construido con `cash` rinde de media 9,7 pb/año menos que la letra mensual en toda la serie, y hasta 41 pb/año menos en los años 40. `tr_mkt` lleva casi el mismo error.
+- **Sesiones en sábado hasta 1952:** la "primera sesión del mes" puede caer en sábado.
+- **En USD, sin costes ni impuestos**, y con el sesgo de supervivencia del mercado de EE. UU.
+
 ## Proceso
 1. Descarga ticker a ticker con reintentos (la descarga en paralelo de Yahoo da errores de DNS/limitación).
 2. Calendario de días laborables (lunes-viernes). Los festivos se rellenan con el último precio (máximo 5 días); nunca se rellena hacia atrás.

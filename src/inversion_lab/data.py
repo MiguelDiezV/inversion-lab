@@ -2,7 +2,9 @@
 
 Fuente principal: Yahoo Finance (yfinance). Alternativas: Stooq para precios y
 FRED (DEXUSEU) para el tipo de cambio EUR/USD. Aparte, el S&P 500 mensual de
-Robert Shiller desde 1871 (`load_shiller`), en USD.
+Robert Shiller desde 1871 (`load_shiller`), en USD; el tipo a un día del euro
+(`get_euro_overnight`); y el mercado de EE. UU. y la letra a 1 mes de Kenneth
+French, diario desde 1926 (`load_french_daily`), en USD.
 """
 from __future__ import annotations
 
@@ -12,6 +14,7 @@ import json
 import logging
 import re
 import time
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -459,3 +462,121 @@ def cash_growth(rates: pd.Series, start, end) -> float:
     tipos = r.reindex(fechas, method="ffill").to_numpy()
     dias = (fechas[1:].append(pd.DatetimeIndex([end])) - fechas).days.to_numpy()
     return float(np.prod(1 + tipos / 100 * dias / 360))
+
+
+# ---------------------------------------------------------------------------
+# Kenneth French: mercado de EE. UU. y letra a 1 mes (diario desde 1926-07-01)
+# ---------------------------------------------------------------------------
+FRENCH_FTP = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
+FRENCH_DAILY_URL = FRENCH_FTP + "F-F_Research_Data_Factors_daily_CSV.zip"
+FRENCH_MONTHLY_URL = FRENCH_FTP + "F-F_Research_Data_Factors_CSV.zip"
+FRENCH_MISSING = -99.0  # French marca los datos que faltan con -99,99 o -999
+
+
+def get_french_zip(url: str, name: str, refresh: bool = False, raw_dir: Path = RAW_DIR) -> Path:
+    """Ruta al zip de French en `data/raw/<name>`. Descarga si no hay caché o con `refresh=True`.
+
+    Si la descarga falla y hay caché, se usa la caché (y se avisa).
+    """
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    path = raw_dir / name
+    if path.exists() and not refresh:
+        return path
+    try:
+        resp = requests.get(url, timeout=60)
+        resp.raise_for_status()
+        with zipfile.ZipFile(io.BytesIO(resp.content)):  # comprueba que es un zip antes de guardarlo
+            pass
+        path.write_bytes(resp.content)
+    except Exception as err:  # noqa: BLE001
+        if not path.exists():
+            raise RuntimeError(f"No se pudo descargar {url}: {err}") from err
+        log.warning("Usando caché de %s (descarga falló: %s)", name, err)
+    return path
+
+
+def french_csv_text(path: Path) -> str:
+    """Texto del único CSV dentro del zip de French."""
+    with zipfile.ZipFile(path) as z:
+        csvs = [n for n in z.namelist() if n.lower().endswith(".csv")]
+        if len(csvs) != 1:
+            raise ValueError(f"Se esperaba un CSV en {path.name} y hay {len(csvs)}")
+        return z.read(csvs[0]).decode("latin-1")
+
+
+def read_french_csv(text: str, date_digits: int) -> pd.DataFrame:
+    """Primer bloque de datos de un CSV de factores de French, en tanto por uno.
+
+    - Cabecera: la primera línea que contiene "Mkt-RF". Lo de antes (notas) y el pie se ignoran.
+    - Filas: solo las de fecha con `date_digits` dígitos (8 = AAAAMMDD diario, 6 = AAAAMM mensual),
+      hasta la siguiente cabecera. Así el bloque anual (AAAA) del fichero mensual no entra.
+    - Valores <= -99 en Mkt-RF o RF (dato que falta en la notación de French): ValueError.
+    - Fechas mensuales: día 1 del mes. Fechas desordenadas o repetidas: ValueError.
+    - df.attrs["version"]: la línea de las notas que nombra la base de datos de CRSP (o None).
+    """
+    lines = text.splitlines()
+    try:
+        cab = next(i for i, linea in enumerate(lines) if "Mkt-RF" in linea)
+    except StopIteration:
+        raise ValueError("No se encontró la cabecera con Mkt-RF") from None
+    cols = [c.strip() for c in lines[cab].split(",")][1:]
+    for requerida in ("Mkt-RF", "RF"):
+        if requerida not in cols:
+            raise ValueError(f"Falta la columna {requerida} en la cabecera")
+
+    fechas, filas = [], []
+    for linea in lines[cab + 1:]:
+        if "Mkt-RF" in linea:  # empieza otro bloque (p. ej. el anual)
+            break
+        campos = [c.strip() for c in linea.split(",")]
+        if not (campos[0].isdigit() and len(campos[0]) == date_digits):
+            continue
+        if len(campos) != len(cols) + 1:
+            raise ValueError(f"Fila {campos[0]} con {len(campos) - 1} valores; se esperaban {len(cols)}")
+        fechas.append(campos[0])
+        filas.append([float(c) for c in campos[1:]])
+    if not filas:
+        raise ValueError(f"No hay filas con fechas de {date_digits} dígitos")
+
+    formato = "%Y%m%d" if date_digits == 8 else "%Y%m"
+    idx = pd.DatetimeIndex(pd.to_datetime(fechas, format=formato), name="date")
+    if not idx.is_monotonic_increasing or idx.has_duplicates:
+        raise ValueError("Fechas desordenadas o repetidas en el fichero de French")
+    df = pd.DataFrame(filas, index=idx, columns=cols)
+    faltan = (df[["Mkt-RF", "RF"]] <= FRENCH_MISSING).any(axis=1)
+    if faltan.any():
+        raise ValueError(f"Datos que faltan (<= -99) en Mkt-RF o RF: {list(df.index[faltan].date[:5])}")
+    df = df / 100
+    df.attrs["version"] = next((linea.strip() for linea in lines[:cab] if "CRSP" in linea), None)
+    return df
+
+
+def french_daily(raw: pd.DataFrame) -> pd.DataFrame:
+    """r_mkt = (Mkt−RF) + RF, rf, tr_mkt = Π (1 + r_mkt) y cash = Π (1 + rf), desde la primera sesión."""
+    df = pd.DataFrame({"r_mkt": raw["Mkt-RF"] + raw["RF"], "rf": raw["RF"]})
+    df["tr_mkt"] = (1 + df["r_mkt"]).cumprod()
+    df["cash"] = (1 + df["rf"]).cumprod()
+    df.attrs["version"] = raw.attrs.get("version")
+    return df
+
+
+def french_monthly(raw: pd.DataFrame) -> pd.DataFrame:
+    """r_mkt = (Mkt−RF) + RF y rf mensuales."""
+    df = pd.DataFrame({"r_mkt": raw["Mkt-RF"] + raw["RF"], "rf": raw["RF"]})
+    df.attrs["version"] = raw.attrs.get("version")
+    return df
+
+
+def load_french_daily(refresh: bool = False, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+    """Mercado de EE. UU. (con dividendos) y letra a 1 mes de French, diario desde 1926-07-01.
+
+    Columnas r_mkt, rf, tr_mkt y cash (ver `french_daily`); la versión de CRSP en df.attrs["version"].
+    """
+    path = get_french_zip(FRENCH_DAILY_URL, "french_factors_daily.zip", refresh, raw_dir)
+    return french_daily(read_french_csv(french_csv_text(path), 8))
+
+
+def load_french_monthly(refresh: bool = False, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+    """r_mkt y rf mensuales de French (primer bloque del fichero, sin el anual), para validar el diario."""
+    path = get_french_zip(FRENCH_MONTHLY_URL, "french_factors_monthly.zip", refresh, raw_dir)
+    return french_monthly(read_french_csv(french_csv_text(path), 6))
