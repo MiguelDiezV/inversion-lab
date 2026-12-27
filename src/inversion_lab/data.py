@@ -465,12 +465,25 @@ def cash_growth(rates: pd.Series, start, end) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Kenneth French: mercado de EE. UU. y letra a 1 mes (diario desde 1926-07-01)
+# Kenneth French: mercado (con dividendos, USD) y letra a 1 mes de EE. UU.
+# EE. UU. diario desde 1926-07-01 (CRSP); Japón, Europa y Asia-Pacífico sin Japón
+# diario desde 1990-07-02 (Bloomberg)
 # ---------------------------------------------------------------------------
 FRENCH_FTP = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"
 FRENCH_DAILY_URL = FRENCH_FTP + "F-F_Research_Data_Factors_daily_CSV.zip"
 FRENCH_MONTHLY_URL = FRENCH_FTP + "F-F_Research_Data_Factors_CSV.zip"
 FRENCH_MISSING = -99.0  # French marca los datos que faltan con -99,99 o -999
+# región -> (zip diario, zip mensual, nombre en caché del diario, del mensual)
+FRENCH_REGIONES = {
+    "us": ("F-F_Research_Data_Factors_daily_CSV.zip", "F-F_Research_Data_Factors_CSV.zip",
+           "french_factors_daily.zip", "french_factors_monthly.zip"),
+    "japan": ("Japan_3_Factors_Daily_CSV.zip", "Japan_3_Factors_CSV.zip",
+              "french_japan_daily.zip", "french_japan_monthly.zip"),
+    "europe": ("Europe_3_Factors_Daily_CSV.zip", "Europe_3_Factors_CSV.zip",
+               "french_europe_daily.zip", "french_europe_monthly.zip"),
+    "asia_pacific_ex_japan": ("Asia_Pacific_ex_Japan_3_Factors_Daily_CSV.zip", "Asia_Pacific_ex_Japan_3_Factors_CSV.zip",
+                              "french_asia_pacific_ex_japan_daily.zip", "french_asia_pacific_ex_japan_monthly.zip"),
+}
 
 
 def get_french_zip(url: str, name: str, refresh: bool = False, raw_dir: Path = RAW_DIR) -> Path:
@@ -512,7 +525,8 @@ def read_french_csv(text: str, date_digits: int) -> pd.DataFrame:
       hasta la siguiente cabecera. Así el bloque anual (AAAA) del fichero mensual no entra.
     - Valores <= -99 en Mkt-RF o RF (dato que falta en la notación de French): ValueError.
     - Fechas mensuales: día 1 del mes. Fechas desordenadas o repetidas: ValueError.
-    - df.attrs["version"]: la línea de las notas que nombra la base de datos de CRSP (o None).
+    - df.attrs["version"]: la línea de las notas que nombra la base de datos ("... 202610 CRSP
+      database" en EE. UU., "... 202610 Bloomberg database" en los internacionales), o None.
     """
     lines = text.splitlines()
     try:
@@ -547,14 +561,15 @@ def read_french_csv(text: str, date_digits: int) -> pd.DataFrame:
     if faltan.any():
         raise ValueError(f"Datos que faltan (<= -99) en Mkt-RF o RF: {list(df.index[faltan].date[:5])}")
     df = df / 100
-    df.attrs["version"] = next((linea.strip() for linea in lines[:cab] if "CRSP" in linea), None)
+    df.attrs["version"] = next((linea.strip() for linea in lines[:cab] if "database" in linea.lower()), None)
     return df
 
 
 def _crsp_vintage(version: str | None) -> str | None:
-    """AAAAMM de la base de datos de CRSP en la línea de versión ("... using the 202610 CRSP database")."""
-    m = re.search(r"(\d{6})\s+CRSP", version or "")
-    return m.group(1) if m else None
+    """AAAAMM y base de datos de la línea de versión ("... the 202610 CRSP database" -> "202610 CRSP";
+    "... the 202610 Bloomberg database" -> "202610 Bloomberg")."""
+    m = re.search(r"(\d{6})\s+(\S+)\s+database", version or "", flags=re.IGNORECASE)
+    return f"{m.group(1)} {m.group(2)}" if m else None
 
 
 def french_daily(raw: pd.DataFrame, raw_monthly: pd.DataFrame) -> pd.DataFrame:
@@ -581,7 +596,7 @@ def french_daily(raw: pd.DataFrame, raw_monthly: pd.DataFrame) -> pd.DataFrame:
         raise ValueError(f"Meses del diario sin letra mensual: {[str(p) for p in faltan[:5]]}")
     v_d, v_m = _crsp_vintage(raw.attrs.get("version")), _crsp_vintage(raw_monthly.attrs.get("version"))
     if v_d is None or v_d != v_m:
-        log.warning("Versiones de CRSP distintas o desconocidas: diario %s, mensual %s", v_d, v_m)
+        log.warning("Versiones de CRSP/Bloomberg distintas o desconocidas: diario %s, mensual %s", v_d, v_m)
 
     sesiones = pd.Series(1, index=raw.index).groupby(mes).transform("size").to_numpy()
     rf_rec = (1 + rf_mes.reindex(mes).to_numpy()) ** (1 / sesiones) - 1
@@ -601,21 +616,34 @@ def french_monthly(raw: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def load_french_daily(refresh: bool = False, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
-    """Mercado de EE. UU. (con dividendos) y letra a 1 mes de French, diario desde 1926-07-01.
+def _french_paths(region: str, refresh: bool, raw_dir: Path, diario: bool) -> Path:
+    if region not in FRENCH_REGIONES:
+        raise ValueError(f"Región de French desconocida: {region}. Válidas: {list(FRENCH_REGIONES)}")
+    zip_d, zip_m, cache_d, cache_m = FRENCH_REGIONES[region]
+    if diario:
+        return get_french_zip(FRENCH_FTP + zip_d, cache_d, refresh, raw_dir)
+    return get_french_zip(FRENCH_FTP + zip_m, cache_m, refresh, raw_dir)
 
+
+def load_french_daily(refresh: bool = False, raw_dir: Path = RAW_DIR, region: str = "us") -> pd.DataFrame:
+    """Mercado (con dividendos, USD) y letra a 1 mes de EE. UU. de French, diario.
+
+    region: "us" (desde 1926-07-01, CRSP), "japan", "europe" o "asia_pacific_ex_japan" (desde
+    1990-07-02, Bloomberg). En todas, RF es la letra a 1 mes de EE. UU.
     Carga los dos ficheros, el diario y el mensual: el RF diario publicado está redondeado a
     2 decimales en % y pierde casi toda la letra cuando los tipos son bajos, así que el tipo
     diario se reconstruye desde la letra mensual (ver `french_daily`). Mkt−RF sale del diario.
-    Columnas r_mkt, rf, rf_publicado, tr_mkt y cash; la versión de CRSP en df.attrs["version"].
+    Los ficheros internacionales no traen la nota de cómo se calcula RF diario: que la
+    reconstrucción vale se ha comprobado con los datos (data/README.md).
+    Columnas r_mkt, rf, rf_publicado, tr_mkt y cash; la versión en df.attrs["version"].
     """
-    path = get_french_zip(FRENCH_DAILY_URL, "french_factors_daily.zip", refresh, raw_dir)
-    path_m = get_french_zip(FRENCH_MONTHLY_URL, "french_factors_monthly.zip", refresh, raw_dir)
+    path = _french_paths(region, refresh, raw_dir, diario=True)
+    path_m = _french_paths(region, refresh, raw_dir, diario=False)
     return french_daily(read_french_csv(french_csv_text(path), 8),
                         read_french_csv(french_csv_text(path_m), 6))
 
 
-def load_french_monthly(refresh: bool = False, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+def load_french_monthly(refresh: bool = False, raw_dir: Path = RAW_DIR, region: str = "us") -> pd.DataFrame:
     """r_mkt y rf mensuales de French (primer bloque del fichero, sin el anual), para validar el diario."""
-    path = get_french_zip(FRENCH_MONTHLY_URL, "french_factors_monthly.zip", refresh, raw_dir)
+    path = _french_paths(region, refresh, raw_dir, diario=False)
     return french_monthly(read_french_csv(french_csv_text(path), 6))

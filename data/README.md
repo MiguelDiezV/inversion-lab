@@ -120,6 +120,30 @@ En 1929 y 1987 French cae menos que el S&P 500 (todo el mercado, con NASDAQ, fre
 - **Sesiones en sábado hasta 1952:** la "primera sesión del mes" puede caer en sábado.
 - **En USD, sin costes ni impuestos**, y con el sesgo de supervivencia del mercado de EE. UU.
 
+## Japón, Europa y Asia-Pacífico sin Japón de Kenneth French (diario desde 1990-07-02, USD)
+- **Fuente:** misma biblioteca, factores de 3 factores por región: `Japan_3_Factors_Daily_CSV.zip` y `Japan_3_Factors_CSV.zip`, `Europe_3_Factors_Daily_CSV.zip` y `Europe_3_Factors_CSV.zip`, `Asia_Pacific_ex_Japan_3_Factors_Daily_CSV.zip` y `Asia_Pacific_ex_Japan_3_Factors_CSV.zip`.
+- **Uso:** `load_french_daily(region="japan" | "europe" | "asia_pacific_ex_japan")` y `load_french_monthly(region=...)`. Caché en `data/raw/french_<región>_daily.zip` y `..._monthly.zip`; no se suben al repositorio.
+- **Qué es:** mercado de cada región con dividendos, en USD (no en moneda local), y `RF` = la misma letra a 1 mes de EE. UU. que el fichero de EE. UU. Se construyen con datos de Bloomberg, no de CRSP (`df.attrs["version"]`: *202610 Bloomberg database*).
+- **Mismo tratamiento que EE. UU.:** el `RF` diario viene redondeado a 2 decimales (solo valores 0,00 a 0,03 %; 87 meses con 0 todos los días y letra mensual > 0) y se reconstruye desde el mensual. Estos ficheros no traen la nota de cómo se calcula el `RF` diario: que la reconstrucción vale se comprueba abajo con los datos.
+
+### Validación (versión 202610, 27 dic 2026; `python scripts/validar_french.py --region R`)
+- **Calendario:** 9.480 sesiones de 1990-07-02 a 2026-10-30 en las tres regiones: exactamente todos los días de lunes a viernes, festivos incluidos (el 25 de diciembre está). `Mkt−RF` vale exactamente 0 solo en 47–54 días, así que en los festivos de un país la región sigue moviéndose con los demás.
+- **Diario encadenado por meses frente al mensual** (436 meses, 1990-07 a 2026-10):
+
+| región | `r_mkt` dif. media abs. (antes → después, pb/mes) | anualizada diario después | anualizada mensual | dif. (antes → después, pb/año) |
+|---|---|---|---|---|
+| Japón | 4,75 → 1,92 | 3,18 % | 3,19 % | −1,8 → −0,7 |
+| Europa | 4,60 → 1,81 | 7,63 % | 7,62 % | −0,1 → +1,0 |
+| Asia-Pacífico sin Japón | 5,60 → 3,14 | 8,57 % | 8,53 % | +2,5 → +3,6 |
+
+Con el tipo reconstruido el error mensual típico baja a menos de la mitad en las tres; el anualizado queda a menos de 4 pb/año del fichero mensual. Los meses que más se separan van por parejas de signo contrario (Asia-Pacífico 1991-12 −105 pb y 1992-01 +105 pb; Japón 2019-06 +31 y 2019-07 −30): parece un día asignado a un mes distinto en el diario y en el mensual, que se compensa al mes siguiente. No está verificado.
+
+### Limitaciones
+- **Solo desde julio de 1990:** 36 años, con ventanas de 10 años solapadas; Japón empieza justo después del máximo de su burbuja (diciembre de 1989).
+- **En USD:** incluye la divisa de cada región frente al dólar; no es lo que vive un inversor local ni uno en euros.
+- **Calendario de lunes a viernes con festivos**, distinto del de EE. UU.; la letra se reparte entre esos días.
+- **Mismas limitaciones de la letra reconstruida** que en EE. UU.
+
 ## Proceso
 1. Descarga ticker a ticker con reintentos (la descarga en paralelo de Yahoo da errores de DNS/limitación).
 2. Calendario de días laborables (lunes-viernes). Los festivos se rellenan con el último precio (máximo 5 días); nunca se rellena hacia atrás.

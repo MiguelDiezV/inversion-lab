@@ -247,3 +247,64 @@ def test_sin_red_y_sin_cache_da_error(tmp_path, monkeypatch):
     monkeypatch.setattr(D.requests, "get", sin_red)
     with pytest.raises(RuntimeError):
         D.load_french_daily(raw_dir=tmp_path)
+
+
+# --- Regiones internacionales (Japón, Europa, Asia-Pacífico sin Japón) ---------
+
+VERSION_BB = "This file was created using the 209912 Bloomberg database."
+
+
+def test_version_bloomberg_se_lee_y_compara():
+    raw = read_french_csv(DIARIO.replace(VERSION, VERSION_BB), 8)
+    assert raw.attrs["version"] == VERSION_BB
+    assert D._crsp_vintage(VERSION_BB) == "209912 Bloomberg"
+    assert D._crsp_vintage(VERSION) == "209912 CRSP"
+    assert D._crsp_vintage("sin versión") is None
+
+
+def test_misma_fecha_pero_otra_base_de_datos_avisa(caplog):
+    d = read_french_csv(DIARIO.replace(VERSION, VERSION_BB), 8)
+    m = read_french_csv(MENSUAL, 6)  # CRSP
+    with caplog.at_level(logging.WARNING):
+        french_daily(d, m)
+    assert "distintas" in caplog.text
+
+
+def test_bloomberg_misma_version_no_avisa(caplog):
+    d = read_french_csv(DIARIO.replace(VERSION, VERSION_BB), 8)
+    m = read_french_csv(MENSUAL.replace("created by CMPT_ME_BEME_RETS using the 209912 CRSP database",
+                                        "created using the 209912 Bloomberg database"), 6)
+    with caplog.at_level(logging.WARNING):
+        french_daily(d, m)
+    assert "distintas" not in caplog.text
+
+
+@pytest.mark.parametrize("region", ["japan", "europe", "asia_pacific_ex_japan"])
+def test_load_region_lee_su_cache_y_su_url(tmp_path, monkeypatch, region):
+    zip_d, zip_m, cache_d, cache_m = D.FRENCH_REGIONES[region]
+    _zip(tmp_path / cache_d, DIARIO.replace(VERSION, VERSION_BB), zip_d.replace("_CSV.zip", ".csv"))
+    pedidas = []
+
+    def red(url, *a, **k):
+        pedidas.append(url)
+        raise ConnectionError("sin red")
+
+    monkeypatch.setattr(D.requests, "get", red)
+    with pytest.raises(RuntimeError):  # falta el mensual en la caché: lo pide a su URL
+        D.load_french_daily(raw_dir=tmp_path, region=region)
+    assert pedidas == [D.FRENCH_FTP + zip_m]
+    _zip(tmp_path / cache_m, MENSUAL, zip_m.replace("_CSV.zip", ".csv"))
+    df = D.load_french_daily(raw_dir=tmp_path, region=region)
+    assert len(df) == 3 and df.attrs["version"] == VERSION_BB
+    assert len(D.load_french_monthly(raw_dir=tmp_path, region=region)) == 3
+    assert not (tmp_path / "french_factors_daily.zip").exists()  # no toca la caché de EE. UU.
+
+
+def test_region_desconocida_da_error(tmp_path):
+    with pytest.raises(ValueError, match="Región"):
+        D.load_french_daily(raw_dir=tmp_path, region="marte")
+
+
+def test_region_us_es_la_de_siempre():
+    assert D.FRENCH_FTP + D.FRENCH_REGIONES["us"][0] == D.FRENCH_DAILY_URL
+    assert D.FRENCH_FTP + D.FRENCH_REGIONES["us"][1] == D.FRENCH_MONTHLY_URL

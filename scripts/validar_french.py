@@ -1,6 +1,8 @@
-"""Valida los factores diarios de Kenneth French (mercado de EE. UU. y letra a 1 mes).
+"""Valida los factores diarios de Kenneth French (mercado y letra a 1 mes de EE. UU.).
 
-Uso (desde la raíz de inversion-lab):  python scripts/validar_french.py [--refresh]
+Uso (desde la raíz de inversion-lab):  python scripts/validar_french.py [--refresh] [--region R]
+R: us (por defecto), japan, europe o asia_pacific_ex_japan. Fuera de EE. UU. solo se hacen
+los apartados 1 y 2 (no hay índice de Yahoo con dividendos en USD con el que comparar).
 
 1. Calendario: versión, primera y última fecha, sesiones, huecos de más de 5 días naturales, sábados.
 2. Diario encadenado por meses frente al fichero mensual (r_mkt y rf), con el RF diario
@@ -145,13 +147,16 @@ def dias_extremos(d: pd.DataFrame) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--refresh", action="store_true", help="vuelve a descargar los zips de French")
+    ap.add_argument("--region", default="us", help="us, japan, europe o asia_pacific_ex_japan")
     args = ap.parse_args()
-    d = load_french_daily(refresh=args.refresh)
-    m = load_french_monthly(refresh=args.refresh)
+    d = load_french_daily(refresh=args.refresh, region=args.region)
+    m = load_french_monthly(refresh=args.refresh, region=args.region)
+    print(f"# Región: {args.region}\n")
     calendario(d)
     encadenado(d, m)
-    frente_a_yahoo(d)
-    dias_extremos(d)
+    if args.region == "us":
+        frente_a_yahoo(d)
+        dias_extremos(d)
 
 
 if __name__ == "__main__":
