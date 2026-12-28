@@ -37,7 +37,7 @@ Informe completo, con 7 gráficos, tablas, fiscalidad y glosario: [informes/back
 
 ## Método
 
-- **Datos y proxies.** Cierres diarios ajustados de Yahoo Finance (`yfinance`), pasados a euros con el EUR/USD de Yahoo, contrastado y corregido con FRED `DEXUSEU`.
+- **Datos y proxies.** Cierres diarios ajustados de Yahoo Finance (`yfinance`), pasados a euros. Desde el 27 dic 2026 el EUR/USD sale de FRED `DEXUSEU`, y Yahoo solo se usa después del último dato de FRED. Los resultados publicados se calcularon con la fuente anterior (Yahoo, corregido con FRED); repetidos con la nueva, no cambia ninguna comprobación ni la conclusión ([data/README.md](data/README.md#tipo-de-cambio-eurusd-usd-por-1-eur)).
   - **MSCI World:** antes de 2017 es una mezcla sintética de 55 % SPY + 45 % EFA, empalmada con URTH desde 2017.
   - **MSCI EM:** EEM.
   - **Bitcoin:** BTC-USD.

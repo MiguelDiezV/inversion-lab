@@ -37,7 +37,7 @@ Full report (in Spanish), with 7 charts, tables, tax effects and a glossary: [in
 
 ## Method
 
-- **Data and proxies.** Daily adjusted closes from Yahoo Finance (`yfinance`), converted to EUR with EUR/USD from Yahoo, cross-checked and patched with FRED `DEXUSEU`.
+- **Data and proxies.** Daily adjusted closes from Yahoo Finance (`yfinance`), converted to EUR. Since 27 Dec 2026 the EUR/USD source is FRED `DEXUSEU`, and Yahoo is only used after FRED's last data point. The published results were computed with the previous source (Yahoo, patched with FRED). Rerun with the new one, no check and no conclusion changes ([data/README.md](data/README.md#tipo-de-cambio-eurusd-usd-por-1-eur)).
   - **MSCI World:** before 2017 it is a synthetic 55 % SPY + 45 % EFA blend, spliced with URTH from 2017.
   - **MSCI EM:** EEM.
   - **Bitcoin:** BTC-USD.
