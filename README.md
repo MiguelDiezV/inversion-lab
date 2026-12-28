@@ -1,7 +1,7 @@
 # inversion-lab
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
-[![Tests: 77 passing](https://img.shields.io/badge/tests-77%20passing-brightgreen.svg)](tests/)
+[![Tests: 135 passing](https://img.shields.io/badge/tests-135%20passing-brightgreen.svg)](tests/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
 
 🇪🇸 [Versión en español](README.es.md)
@@ -79,7 +79,7 @@ python scripts/fase1_datos.py      # 1. download prices (Yahoo/FRED) into data/r
 python scripts/fase2_backtest.py   # 2. backtest + walk-forward (~2 min) -> resultados/
 python scripts/fase3_informe.py    # 3. report + charts -> informes/backtest.md, informes/figuras/
 python informe_mensual.py          # 4. monthly report -> informes/AAAA-MM.md (local, git-ignored; sample: informes/ejemplo_2026-11.md)
-python -m pytest                   # tests (77)
+python -m pytest                   # tests (135)
 ```
 
 - **Market data is not included.** Yahoo prices are not redistributed, so `data/raw/` is git-ignored and step 1 downloads it. Re-running `fase1_datos.py` reuses that cache, and `--refresh` downloads everything again.
@@ -111,7 +111,7 @@ inversion-lab/
 │   ├── monthly.py            # monthly allocation without selling, warnings
 │   ├── report.py, fmt.py     # charts, tables, Spanish number formatting
 │   └── config.py
-├── tests/                    # 77 pytest tests (look-ahead, metrics, simulator, data, monthly report)
+├── tests/                    # 135 pytest tests (look-ahead, metrics, simulator, data, monthly report)
 ├── data/                     # README with sources/proxies, validation report (raw data not included)
 ├── resultados/               # experiment outputs (CSV/JSON)
 ├── informes/                 # backtest report, monthly report, figures

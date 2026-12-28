@@ -12,7 +12,7 @@ la primera ejecución de `scripts/fase1_datos.py` los descarga. Los datos proces
 se regeneran siempre a partir de `data/raw/`.
 
 ## Tipo de cambio EUR/USD (USD por 1 EUR)
-**Desde el 27 dic 2026 (rama `divisa-fred`), FRED es la fuente principal en todo el periodo** (`combine_fx`):
+**Desde el 27 dic 2026, FRED es la fuente principal en todo el periodo** (`combine_fx`):
 - Hasta el último dato de FRED: su valor. En sus festivos (fechas con dato de Yahoo y sin FRED; 234 hasta dic-2026), su último valor.
 - Después del último dato de FRED: Yahoo de la sesión siguiente (d+1), que es el cambio de d (ver abajo); en la última fecha, el último dato de Yahoo. En dic-2026 son 3 sesiones (del 7 al 9 de diciembre; FRED acaba el día 4).
 - Antes del primer dato de FRED, Yahoo del mismo día (con los datos actuales no ocurre: Yahoo empieza en 2003).
@@ -30,6 +30,8 @@ se regeneran siempre a partir de `data/raw/`.
 Desde agosto de 2010 (el cambio se ve entre el 4 y el 6 de agosto), el valor que Yahoo fecha en d es, en la práctica, el de d−1: el precio de un ETF del día d se dividía por el cambio de la víspera y la serie diaria en euros ganaba ruido. FRED se elige porque su hora está documentada (*noon buying rates in New York*, publicación H.10 de la Reserva Federal), no por el efecto en ningún resultado. Antes de 2010 Yahoo y FRED tampoco coinciden (11–43 pb de media) porque se toman a horas distintas; el cambio de fuente mueve el tipo una media del 0,18 % en 2003–2010 y del 0,33 % desde agosto de 2010.
 
 **Efecto en los datos procesados:** `precios_usd.csv` no cambia (salvo el redondeo de la caché, abajo); `precios_eur.csv` cambia solo por el divisor: `precios_eur = precios_usd / eurusd` exacto antes y después.
+
+**Efecto en los resultados:** los publicados en `resultados/` e `informes/backtest.md` se calcularon antes de esta corrección. Repetidos el backtest y la sensibilidad con la divisa corregida, no cambia ninguna comprobación ni la conclusión.
 
 ### Limitaciones
 - **Festivos de FRED con mercado abierto** (Columbus Day, Veterans Day…): el cambio no se mueve ese día y el movimiento del euro se acumula en la sesión siguiente. Por ejemplo, World en EUR sube un 15,1 % el 13 oct 2008 (festivo de FRED), solo por la parte en USD.
